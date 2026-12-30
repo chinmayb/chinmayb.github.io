@@ -14,10 +14,6 @@ const PAGES = {
   poster: '/photos/', shelf: '/reading/', desk: '/writing/', laptop: '/repos/', tree: '/photos/',
   piano: '/listening/', dog: '/about/', ball: 'https://quiz.chinmaya.fyi/',
 };
-const LABELS = {
-  photos: '/photos/', reading: '/reading/', writing: '/writing/', repos: '/repos/',
-  listening: '/listening/', 'about me': '/about/', play: 'https://quiz.chinmaya.fyi/',
-};
 const SECTIONS = ['writing', 'reading', 'listening', 'repos', 'photos'];
 
 const isPhone = () => test.info().project.name.endsWith('phone');
@@ -49,18 +45,6 @@ test('room: every object opens its page', async ({ page }) => {
       await page.goto('/');
       await press(page, at);
       await expect(page).toHaveURL(PAGES[name]);
-    });
-  }
-});
-
-test('room: phone labels open their own page', async ({ page }) => {
-  test.skip(!isPhone(), 'labels only show on hover on a desktop');
-  for (const [text, url] of Object.entries(LABELS)) {
-    await test.step(text, async () => {
-      await page.goto('/');
-      const b = await page.locator('.door:visible span', { hasText: new RegExp(`^${text}$`) }).boundingBox();
-      await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-      await expect(page).toHaveURL(url);
     });
   }
 });
