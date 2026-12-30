@@ -22,7 +22,7 @@
     .social{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid}
     .social svg{width:16px;fill:currentColor}
     .social:hover,.social:focus-visible{background:#17161a;border-color:#17161a;color:#fff}
-    h1{font-size:16px;font-weight:500;color:var(--name);text-transform:lowercase}
+    h1{font-size:16px;font-weight:500;color:var(--name)}
 
     /* The stage is the part of the picture that must stay visible; the picture itself spills past it to fill the screen */
     .stage{position:absolute;left:50%;translate:-50%;--w:min(100vw,(100vh - 48px)*var(--r));width:var(--w);aspect-ratio:var(--r);bottom:min((100vh - 48px - var(--w)/(var(--r)))/2,var(--w)*var(--bot))}
@@ -48,7 +48,7 @@
     .door:hover span,.door:focus-visible span{opacity:1}
     .bike span,.ball span,.dog span{bottom:auto;top:calc(100% + 4px)}
     .desk span{left:22%;bottom:auto;top:55%}
-    @media(hover:none){.blur{display:none}.door span{pointer-events:auto;opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}}
+    @media(hover:none){.blur{display:none}.door span{display:none}}
     .lamp::before{content:"";position:absolute;left:50%;top:32%;width:1000%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#ffe2adbf,#ffc8774d 13%,#ffae5517 45%,#ff9d3c00);mix-blend-mode:screen;opacity:0;transition:opacity .9s;pointer-events:none}
     .night .lamp::before{opacity:1}
 
