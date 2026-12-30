@@ -37,12 +37,15 @@
     .focus .ch:not(.keep){filter:blur(2.5px)}
     .night .focus .ch:not(.keep){filter:brightness(.72) sepia(.14) blur(2.5px)}
 
+    /* Only the object's own outline (--h) takes clicks, not the box around it */
+    .door{pointer-events:none}
+    .door::after{content:"";position:absolute;inset:0;pointer-events:auto;clip-path:var(--h)}
     .door:focus-visible{outline:3px solid #e2502f;outline-offset:4px;border-radius:4px}
-    .door span{position:absolute;left:50%;bottom:calc(100% + 6px);translate:-50%;padding:7px 11px 8px;border-radius:3px;background:#fff;color:#17161a;font-weight:500;line-height:1;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.18);opacity:0;transition:opacity .2s;pointer-events:none}
+    .door span{position:absolute;z-index:1;left:50%;bottom:calc(100% + 6px);translate:-50%;padding:7px 11px 8px;border-radius:3px;background:#fff;color:#17161a;font-weight:500;line-height:1;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.18);opacity:0;transition:opacity .2s;pointer-events:none}
     .door:hover span,.door:focus-visible span{opacity:1}
     .bike span,.ball span,.dog span{bottom:auto;top:calc(100% + 4px)}
     .desk span{left:22%;bottom:auto;top:55%}
-    @media(hover:none){.door span{opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}}
+    @media(hover:none){.door span{pointer-events:auto;opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}}
     .lamp::before{content:"";position:absolute;left:50%;top:32%;width:1000%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#ffe2adbf,#ffc8774d 13%,#ffae5517 45%,#ff9d3c00);mix-blend-mode:screen;opacity:0;transition:opacity .9s;pointer-events:none}
     .night .lamp::before{opacity:1}
 
@@ -61,18 +64,18 @@
     .night body{color:#fff;background:linear-gradient(#5d4340 0 68%,#54240f 68%)}
     .stage{--r:1720/745;--bot:0.0901}
     .img{left:-5.81%;top:-24.16%;width:111.63%;height:144.97%}
-    .window{left:63.14%;top:5.22%;width:24.63%;height:44.08%}
-    .lamp{left:22.35%;top:14.02%;width:2.60%;height:9.12%}
-    .poster{left:49.04%;top:15.89%;width:6.74%;height:20.24%}
-    .shelf{left:27.31%;top:25.98%;width:13.31%;height:54.86%}
-    .bike{left:41.99%;top:54.47%;width:20.93%;height:25.85%}
-    .desk{left:67.15%;top:60.27%;width:18.70%;height:27.37%}
-    .laptop{left:77.88%;top:53.90%;width:3.85%;height:7.97%}
-    .tree{left:83.52%;top:43.68%;width:14.97%;height:45.81%}
-    .piano{left:3.57%;top:52.15%;width:19.21%;height:40.18%}
-    .man{left:17.93%;top:41.25%;width:11.89%;height:50.97%}
-    .dog{left:31.35%;top:84.06%;width:14.72%;height:13.60%}
-    .ball{left:63.91%;top:90.13%;width:3.55%;height:8.23%}
+    .window{left:63.14%;top:5.22%;width:24.63%;height:44.08%;--h:polygon(0% 95%,4% 0%,98% 0%,100% 98%,95% 100%,3% 100%,0% 97%)}
+    .lamp{left:22.35%;top:14.02%;width:2.60%;height:9.12%;--h:polygon(0% 33%,1% 26%,6% 17%,14% 10%,26% 4%,39% 1%,54% 0%,69% 3%,81% 7%,94% 17%,100% 29%,94% 80%,90% 85%,83% 89%,61% 99%,53% 99%,6% 48%,3% 42%)}
+    .poster{left:49.04%;top:15.89%;width:6.74%;height:20.24%;--h:polygon(0% 0%,100% 0%,99% 100%,0% 100%)}
+    .shelf{left:27.31%;top:25.98%;width:13.31%;height:54.86%;--h:polygon(0% 1%,99% 0%,100% 97%,98% 100%,3% 100%)}
+    .bike{left:41.99%;top:54.47%;width:20.93%;height:25.85%;--h:polygon(0% 60%,2% 48%,6% 37%,30% 4%,36% 2%,68% 0%,96% 37%,100% 56%,100% 69%,98% 81%,95% 89%,89% 96%,84% 99%,20% 100%,13% 96%,7% 89%,3% 79%)}
+    .desk{left:67.15%;top:60.27%;width:18.70%;height:27.37%;--h:polygon(0% 1%,1% 0%,90% 0%,100% 9%,96% 85%,57% 100%,31% 95%,7% 85%,2% 74%)}
+    .laptop{left:77.88%;top:53.90%;width:3.85%;height:7.97%;--h:polygon(0% 84%,2% 0%,100% 3%,99% 99%,97% 100%,2% 97%,0% 95%)}
+    .tree{left:83.52%;top:43.68%;width:14.97%;height:45.81%;--h:polygon(0% 40%,47% 5%,66% 0%,69% 1%,100% 41%,65% 99%,39% 100%,37% 100%,16% 70%)}
+    .piano{left:3.57%;top:52.15%;width:19.21%;height:40.18%;--h:polygon(0% 10%,74% 0%,89% 2%,100% 31%,99% 82%,31% 100%,5% 93%)}
+    .man{left:18.02%;top:42.06%;width:11.70%;height:49.64%;--h:polygon(45% 9%,52% 2%,65% 0%,81% 2%,85% 11%,83% 23%,75% 32%,88% 46%,89% 70%,100% 73%,100% 100%,89% 100%,83% 81%,67% 82%,65% 96%,34% 99%,13% 97%,15% 92%,31% 88%,32% 71%,46% 68%,48% 57%,11% 57%,0% 52%,1% 47%,40% 43%,52% 33%,43% 23%)}
+    .dog{left:31.88%;top:85.59%;width:16.94%;height:12.27%;--h:polygon(0% 68%,9% 28%,17% 0%,28% 4%,34% 20%,56% 3%,73% 13%,83% 40%,88% 15%,96% 10%,100% 34%,97% 71%,83% 93%,9% 100%,2% 90%)}
+    .ball{left:63.91%;top:90.13%;width:3.55%;height:8.23%;--h:polygon(0% 45%,1% 38%,6% 26%,10% 20%,20% 10%,30% 4%,40% 1%,59% 1%,75% 7%,90% 20%,95% 29%,99% 39%,100% 59%,97% 70%,91% 79%,77% 93%,60% 99%,43% 99%,24% 92%,10% 80%,3% 66%,0% 55%)}
     .c-man{left:17.92%;top:41.25%;width:11.55%;height:49.17%}
     .c-dog{left:31.36%;top:84.05%;width:17.08%;height:13.59%}
     @media(max-aspect-ratio:4/5){
@@ -80,23 +83,23 @@
     header{inset:14px 16px auto}header nav{gap:11px;font-size:13px}
     .stage{--r:877/1299;--bot:0.1502}
     .img{left:-22.17%;top:-23.02%;width:148.22%;height:133.16%}
-    .window{left:60.76%;top:1.51%;width:39.56%;height:29.59%}
-    .lamp{left:52.73%;top:8.71%;width:6.58%;height:6.78%}
-    .poster{left:42.49%;top:31.22%;width:10.98%;height:9.53%}
-    .shelf{left:5.81%;top:31.92%;width:29.53%;height:37.32%}
-    .bike{left:6.96%;top:3.08%;width:40.42%;height:14.77%}
-    .desk{left:62.79%;top:53.69%;width:35.84%;height:21.92%}
-    .laptop{left:82.27%;top:49.50%;width:10.09%;height:6.25%}
+    .window{left:60.76%;top:1.51%;width:39.56%;height:29.59%;--h:polygon(0% 97%,5% 0%,97% 0%,100% 99%,94% 100%,5% 100%,0% 99%)}
+    .lamp{left:52.73%;top:8.71%;width:6.58%;height:6.78%;--h:polygon(0% 33%,4% 20%,15% 10%,31% 3%,47% 0%,69% 3%,86% 10%,96% 20%,100% 33%,96% 46%,75% 80%,53% 99%,50% 100%,46% 99%,23% 80%,2% 43%)}
+    .poster{left:42.49%;top:31.22%;width:10.98%;height:9.53%;--h:polygon(0% 1%,1% 0%,100% 0%,100% 100%,1% 100%)}
+    .shelf{left:5.81%;top:31.92%;width:29.53%;height:37.32%;--h:polygon(0% 3%,4% 0%,98% 0%,100% 95%,99% 100%,5% 100%)}
+    .bike{left:6.96%;top:3.08%;width:40.42%;height:14.77%;--h:polygon(0% 61%,2% 48%,5% 37%,29% 5%,35% 3%,68% 0%,96% 37%,100% 59%,100% 72%,95% 89%,89% 96%,84% 99%,21% 100%,13% 96%,8% 89%,4% 79%)}
+    .desk{left:62.79%;top:53.69%;width:35.84%;height:21.92%;--h:polygon(0% 1%,1% 0%,94% 0%,100% 14%,95% 80%,51% 100%,21% 93%,4% 80%)}
+    .laptop{left:82.27%;top:49.50%;width:10.09%;height:6.25%;--h:polygon(0% 94%,9% 0%,100% 5%,98% 84%,92% 100%)}
     .tree{display:none}
-    .piano{left:1.37%;top:58.47%;width:39.63%;height:30.01%}
-    .man{left:33.01%;top:48.98%;width:30.99%;height:39.56%}
-    .dog{left:41.52%;top:84.13%;width:38.79%;height:10.48%}
-    .ball{left:84.34%;top:79.61%;width:8.45%;height:5.75%}
+    .piano{left:1.37%;top:58.47%;width:39.63%;height:30.01%;--h:polygon(0% 20%,67% 0%,86% 3%,100% 30%,98% 75%,37% 100%,4% 91%)}
+    .man{left:33.30%;top:49.62%;width:31.15%;height:38.64%;--h:polygon(45% 9%,52% 2%,65% 0%,81% 2%,85% 11%,83% 23%,75% 32%,88% 46%,89% 70%,100% 73%,100% 100%,89% 100%,83% 81%,67% 82%,65% 96%,34% 99%,13% 97%,15% 92%,31% 88%,32% 71%,46% 68%,48% 57%,11% 57%,0% 52%,1% 47%,40% 43%,52% 33%,43% 23%)}
+    .dog{left:42.91%;top:85.30%;width:44.66%;height:9.47%;--h:polygon(0% 68%,9% 28%,17% 0%,28% 4%,34% 20%,56% 3%,73% 12%,83% 40%,88% 15%,96% 10%,100% 34%,97% 71%,83% 93%,9% 100%,2% 90%)}
+    .ball{left:84.34%;top:79.61%;width:8.45%;height:5.75%;--h:polygon(0% 49%,1% 41%,5% 28%,16% 13%,30% 4%,42% 1%,51% 0%,67% 3%,75% 7%,83% 13%,90% 20%,95% 29%,99% 39%,100% 56%,95% 72%,90% 81%,82% 89%,74% 94%,66% 98%,50% 100%,30% 96%,15% 85%,4% 69%,1% 59%)}
     .c-man{left:33.03%;top:48.98%;width:30.75%;height:38.28%}
     .c-dog{left:41.53%;top:84.12%;width:45.04%;height:10.48%}
     body{background:linear-gradient(#efe4cd 0 68%,#995630 68%)}.night body{background:linear-gradient(#ba8358 0 68%,#7f3200 68%)}
     .day,.dark{-webkit-mask:linear-gradient(#0000,#000 9%);mask:linear-gradient(#0000,#000 9%)}
-    .door span{opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}.lamp span{bottom:auto;top:calc(100% + 4px)}.ball span{left:auto;right:-4px;translate:0}
+    .door span{pointer-events:auto;opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}.lamp span{bottom:auto;top:calc(100% + 4px)}.ball span{left:auto;right:-4px;translate:0}
     }
     @media(min-aspect-ratio:2/1){.dog span{top:45%}.ball span{top:auto;bottom:calc(100% + 4px)}}
     @media(max-width:359px){header{inset:14px 10px auto}h1{font-size:13px}header nav{gap:7px;font-size:12px}}
