@@ -1,3 +1,212 @@
 ---
 ---
-{% include home.html tab="writing" %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ site.author }}</title>
+  <meta name="description" content="{{ site.description | strip | escape }}">
+  <!-- Same theme rule as the other pages: saved choice first, then 6 AM - 7 PM is day -->
+  <script>try{var s=localStorage.getItem('theme')}catch(e){}var h=new Date().getHours();if(s==='night'||(!s&&(h<6||h>=19)))document.documentElement.className='night night-only'</script>
+  <style>
+    :root{--d:url({{ '/assets/images/room/wide-day.webp' | relative_url }});--n:url({{ '/assets/images/room/wide-night.webp' | relative_url }});--name:#fff}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    main{position:fixed;inset:0;overflow:hidden}
+    body{font:15px/1.6 Inter,-apple-system,sans-serif;color:#17161a;background:linear-gradient(#efe3cd 0 68%,#a3533a 68%)}
+    a,button{font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}
+    header{position:fixed;z-index:2;inset:16px 28px auto;display:flex;justify-content:space-between;white-space:nowrap}
+    header a:hover{text-decoration:underline;text-underline-offset:4px}
+    header nav{font-size:14px;display:flex;gap:18px}
+    h1{font-size:16px;font-weight:500;color:var(--name);text-transform:lowercase}
+
+    /* The stage is the part of the picture that must stay visible; the picture itself spills past it to fill the screen */
+    .stage{position:absolute;left:50%;translate:-50%;--w:min(100vw,(100vh - 48px)*var(--r));width:var(--w);aspect-ratio:var(--r);bottom:min((100vh - 48px - var(--w)/(var(--r)))/2,var(--w)*var(--bot))}
+    .stage>*{position:absolute}
+    .img{background:var(--d) 0 0/100% 100%}
+    .dark{opacity:0;transition:opacity .9s}
+    .night .dark{opacity:1}
+    .night .dark,.seen .dark,.night .blur{background-image:var(--n)}
+    .night-only .day{background-image:none}
+    .blur{filter:blur(6px);opacity:0;transition:opacity .35s;pointer-events:none}
+
+    .ch{overflow:visible;pointer-events:none;transition:filter .4s}
+    .night .ch{filter:brightness(.72) saturate(.95) sepia(.14)}
+    .focus .blur{opacity:1}
+    .focus .ch:not(.keep){filter:blur(2.5px)}
+    .night .focus .ch:not(.keep){filter:brightness(.72) sepia(.14) blur(2.5px)}
+
+    /* Only the object's own outline (--h) takes clicks, not the box around it */
+    .door{pointer-events:none}
+    .door::after{content:"";position:absolute;inset:0;pointer-events:auto;clip-path:var(--h)}
+    .door:focus-visible{outline:3px solid #e2502f;outline-offset:4px;border-radius:4px}
+    .door span{position:absolute;z-index:1;left:50%;bottom:calc(100% + 6px);translate:-50%;padding:7px 11px 8px;border-radius:3px;background:#fff;color:#17161a;font-weight:500;line-height:1;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.18);opacity:0;transition:opacity .2s;pointer-events:none}
+    .door:hover span,.door:focus-visible span{opacity:1}
+    .bike span,.ball span,.dog span{bottom:auto;top:calc(100% + 4px)}
+    .desk span{left:22%;bottom:auto;top:55%}
+    @media(hover:none){.door span{pointer-events:auto;opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}}
+    .lamp::before{content:"";position:absolute;left:50%;top:32%;width:1000%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#ffe2adbf,#ffc8774d 13%,#ffae5517 45%,#ff9d3c00);mix-blend-mode:screen;opacity:0;transition:opacity .9s;pointer-events:none}
+    .night .lamp::before{opacity:1}
+
+    .tail{animation:wag 3.6s ease-in-out infinite}@keyframes wag{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-17deg)}}
+    .breathe{animation:breathe 4.6s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.006,1.03)}}
+    .doze{animation:doze 4.6s ease-in-out infinite}@keyframes doze{50%{transform:translateY(-1.3px)}}
+    .nod{animation:nod 3.6s ease-in-out infinite;transform-origin:-4px -278px}@keyframes nod{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3.5deg)}}
+    .arm{--a:11deg;animation:arm 1.8s ease-in-out infinite;transform-origin:16px -236px}
+    .arm.far{--a:14deg;animation-delay:-.8s;transform-origin:0 -236px}
+    @keyframes arm{0%,100%{transform:rotate(var(--a))}35%{transform:rotate(calc(var(--a) + 2.6deg))}60%{transform:rotate(calc(var(--a) - .6deg))}}
+    text{font:600 20px Inter,sans-serif;fill:#6b5236;opacity:0}
+    .night text{fill:#ffd99a}
+    .z{animation:rise 6s linear infinite}.playing .note{font-size:34px;animation:rise 4.4s ease-out infinite}
+    @keyframes rise{0%{opacity:0;transform:translate(0,10px)}18%{opacity:.9}65%{opacity:.6}100%{opacity:0;transform:translate(-20px,-75px)}}
+
+    .night body{color:#fff;background:linear-gradient(#5d4340 0 68%,#54240f 68%)}
+    .stage{--r:1720/745;--bot:0.0901}
+    .img{left:-5.81%;top:-24.16%;width:111.63%;height:144.97%}
+    .window{left:63.14%;top:5.22%;width:24.63%;height:44.08%;--h:polygon(0% 95%,4% 0%,98% 0%,100% 98%,95% 100%,3% 100%,0% 97%)}
+    .lamp{left:22.35%;top:14.02%;width:2.60%;height:9.12%;--h:polygon(0% 33%,1% 26%,6% 17%,14% 10%,26% 4%,39% 1%,54% 0%,69% 3%,81% 7%,94% 17%,100% 29%,94% 80%,90% 85%,83% 89%,61% 99%,53% 99%,6% 48%,3% 42%)}
+    .poster{left:49.04%;top:15.89%;width:6.74%;height:20.24%;--h:polygon(0% 0%,100% 0%,99% 100%,0% 100%)}
+    .shelf{left:27.31%;top:25.98%;width:13.31%;height:54.86%;--h:polygon(0% 1%,99% 0%,100% 97%,98% 100%,3% 100%)}
+    .bike{left:41.99%;top:54.47%;width:20.93%;height:25.85%;--h:polygon(0% 60%,2% 48%,6% 37%,30% 4%,36% 2%,68% 0%,96% 37%,100% 56%,100% 69%,98% 81%,95% 89%,89% 96%,84% 99%,20% 100%,13% 96%,7% 89%,3% 79%)}
+    .desk{left:67.15%;top:60.27%;width:18.70%;height:27.37%;--h:polygon(0% 1%,1% 0%,90% 0%,100% 9%,96% 85%,57% 100%,31% 95%,7% 85%,2% 74%)}
+    .laptop{left:77.88%;top:53.90%;width:3.85%;height:7.97%;--h:polygon(0% 84%,2% 0%,100% 3%,99% 99%,97% 100%,2% 97%,0% 95%)}
+    .tree{left:83.52%;top:43.68%;width:14.97%;height:45.81%;--h:polygon(0% 40%,47% 5%,66% 0%,69% 1%,100% 41%,65% 99%,39% 100%,37% 100%,16% 70%)}
+    .piano{left:3.57%;top:52.15%;width:19.21%;height:40.18%;--h:polygon(0% 10%,74% 0%,89% 2%,100% 31%,99% 82%,31% 100%,5% 93%)}
+    .man{left:18.02%;top:42.06%;width:11.70%;height:49.64%;--h:polygon(45% 9%,52% 2%,65% 0%,81% 2%,85% 11%,83% 23%,75% 32%,88% 46%,89% 70%,100% 73%,100% 100%,89% 100%,83% 81%,67% 82%,65% 96%,34% 99%,13% 97%,15% 92%,31% 88%,32% 71%,46% 68%,48% 57%,11% 57%,0% 52%,1% 47%,40% 43%,52% 33%,43% 23%)}
+    .dog{left:31.88%;top:85.59%;width:16.94%;height:12.27%;--h:polygon(0% 68%,9% 28%,17% 0%,28% 4%,34% 20%,56% 3%,73% 13%,83% 40%,88% 15%,96% 10%,100% 34%,97% 71%,83% 93%,9% 100%,2% 90%)}
+    .ball{left:63.91%;top:90.13%;width:3.55%;height:8.23%;--h:polygon(0% 45%,1% 38%,6% 26%,10% 20%,20% 10%,30% 4%,40% 1%,59% 1%,75% 7%,90% 20%,95% 29%,99% 39%,100% 59%,97% 70%,91% 79%,77% 93%,60% 99%,43% 99%,24% 92%,10% 80%,3% 66%,0% 55%)}
+    .c-man{left:17.92%;top:41.25%;width:11.55%;height:49.17%}
+    .c-dog{left:31.36%;top:84.05%;width:17.08%;height:13.59%}
+    @media(max-aspect-ratio:4/5){
+    :root{--d:url({{ '/assets/images/room/tall-day.webp' | relative_url }});--n:url({{ '/assets/images/room/tall-night.webp' | relative_url }});--name:inherit}
+    header{inset:14px 16px auto}header nav{gap:11px;font-size:13px}
+    .stage{--r:877/1299;--bot:0.1502}
+    .img{left:-22.17%;top:-23.02%;width:148.22%;height:133.16%}
+    .window{left:60.76%;top:1.51%;width:39.56%;height:29.59%;--h:polygon(0% 97%,5% 0%,97% 0%,100% 99%,94% 100%,5% 100%,0% 99%)}
+    .lamp{left:52.73%;top:8.71%;width:6.58%;height:6.78%;--h:polygon(0% 33%,4% 20%,15% 10%,31% 3%,47% 0%,69% 3%,86% 10%,96% 20%,100% 33%,96% 46%,75% 80%,53% 99%,50% 100%,46% 99%,23% 80%,2% 43%)}
+    .poster{left:42.49%;top:31.22%;width:10.98%;height:9.53%;--h:polygon(0% 1%,1% 0%,100% 0%,100% 100%,1% 100%)}
+    .shelf{left:5.81%;top:31.92%;width:29.53%;height:37.32%;--h:polygon(0% 3%,4% 0%,98% 0%,100% 95%,99% 100%,5% 100%)}
+    .bike{left:6.96%;top:3.08%;width:40.42%;height:14.77%;--h:polygon(0% 61%,2% 48%,5% 37%,29% 5%,35% 3%,68% 0%,96% 37%,100% 59%,100% 72%,95% 89%,89% 96%,84% 99%,21% 100%,13% 96%,8% 89%,4% 79%)}
+    .desk{left:62.79%;top:53.69%;width:35.84%;height:21.92%;--h:polygon(0% 1%,1% 0%,94% 0%,100% 14%,95% 80%,51% 100%,21% 93%,4% 80%)}
+    .laptop{left:82.27%;top:49.50%;width:10.09%;height:6.25%;--h:polygon(0% 94%,9% 0%,100% 5%,98% 84%,92% 100%)}
+    .tree{display:none}
+    .piano{left:1.37%;top:58.47%;width:39.63%;height:30.01%;--h:polygon(0% 20%,67% 0%,86% 3%,100% 30%,98% 75%,37% 100%,4% 91%)}
+    .man{left:33.30%;top:49.62%;width:31.15%;height:38.64%;--h:polygon(45% 9%,52% 2%,65% 0%,81% 2%,85% 11%,83% 23%,75% 32%,88% 46%,89% 70%,100% 73%,100% 100%,89% 100%,83% 81%,67% 82%,65% 96%,34% 99%,13% 97%,15% 92%,31% 88%,32% 71%,46% 68%,48% 57%,11% 57%,0% 52%,1% 47%,40% 43%,52% 33%,43% 23%)}
+    .dog{left:42.91%;top:85.30%;width:44.66%;height:9.47%;--h:polygon(0% 68%,9% 28%,17% 0%,28% 4%,34% 20%,56% 3%,73% 12%,83% 40%,88% 15%,96% 10%,100% 34%,97% 71%,83% 93%,9% 100%,2% 90%)}
+    .ball{left:84.34%;top:79.61%;width:8.45%;height:5.75%;--h:polygon(0% 49%,1% 41%,5% 28%,16% 13%,30% 4%,42% 1%,51% 0%,67% 3%,75% 7%,83% 13%,90% 20%,95% 29%,99% 39%,100% 56%,95% 72%,90% 81%,82% 89%,74% 94%,66% 98%,50% 100%,30% 96%,15% 85%,4% 69%,1% 59%)}
+    .c-man{left:33.03%;top:48.98%;width:30.75%;height:38.28%}
+    .c-dog{left:41.53%;top:84.12%;width:45.04%;height:10.48%}
+    body{background:linear-gradient(#efe4cd 0 68%,#995630 68%)}.night body{background:linear-gradient(#ba8358 0 68%,#7f3200 68%)}
+    .day,.dark{-webkit-mask:linear-gradient(#0000,#000 9%);mask:linear-gradient(#0000,#000 9%)}
+    .door span{pointer-events:auto;opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}.lamp span{bottom:auto;top:calc(100% + 4px)}.ball span{left:auto;right:-4px;translate:0}
+    }
+    @media(min-aspect-ratio:2/1){.dog span{top:45%}.ball span{top:auto;bottom:calc(100% + 4px)}}
+    @media(max-width:359px){header{inset:14px 10px auto}h1{font-size:13px}header nav{gap:7px;font-size:12px}}
+    @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}.arm{transform:rotate(var(--a))}.playing .note{opacity:.8}}
+  </style>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+</head>
+<body>
+<header>
+  <h1><a href="{{ '/about/' | relative_url }}">{{ site.author }}</a></h1>
+  <nav aria-label="Elsewhere">
+    <a href="https://github.com/{{ site.github_username }}">github</a>
+    <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}">linkedin</a>
+    <a href="https://substack.com/@chinmayabharadwaj/notes">substack</a>
+  </nav>
+</header>
+<main><div class="stage" id="stage">
+  <div class="img day"></div><div class="img dark"></div><div class="img blur"></div>
+  <svg class="ch c-man" viewBox="-150 -420 230 424" aria-hidden="true">
+    <g class="arm far"><image href="{{ '/assets/images/room/armb.webp' | relative_url }}" x="-150" y="-420" width="230" height="424"/></g><image href="{{ '/assets/images/room/body.webp' | relative_url }}" x="-150" y="-420" width="230" height="424"/><g class="nod"><image href="{{ '/assets/images/room/head.webp' | relative_url }}" x="-150" y="-420" width="230" height="424"/></g><g class="arm"><image href="{{ '/assets/images/room/armf.webp' | relative_url }}" x="-150" y="-420" width="230" height="424"/></g>
+    <text class="note" x="-128" y="-205">♪</text><text class="note" x="-111" y="-205" style="animation-delay:1.1s">♫</text><text class="note" x="-94" y="-205" style="animation-delay:2.2s">♪</text><text class="note" x="-77" y="-205" style="animation-delay:3.3s">♫</text>
+  </svg>
+  <svg class="ch c-dog" viewBox="-180 -120 360 124" aria-hidden="true">
+    <g transform="translate(98 -14)"><g class="tail"><image href="{{ '/assets/images/room/tail.webp' | relative_url }}" x="-24" y="-84" width="130" height="110"/></g></g><g class="breathe"><image href="{{ '/assets/images/room/dbody.webp' | relative_url }}" x="-180" y="-120" width="310" height="124"/></g><g class="doze"><image href="{{ '/assets/images/room/dhead.webp' | relative_url }}" x="-180" y="-120" width="310" height="124"/></g>
+    <text class="z" x="-150" y="-88">z</text><text class="z" x="-153" y="-88" style="animation-delay:2s">z</text><text class="z" x="-156" y="-88" style="animation-delay:4s">z</text>
+  </svg>
+  <a class="door poster" href="{{ '/photos/' | relative_url }}"><span>photos</span></a>
+  <a class="door shelf" href="{{ '/reading/' | relative_url }}"><span>reading</span></a>
+  {% if site.strava_url %}<a class="door bike" href="{{ site.strava_url }}"><span>strava</span></a>{% endif %}
+  <a class="door desk" href="{{ '/writing/' | relative_url }}"><span>writing</span></a>
+  <a class="door laptop" href="{{ '/repos/' | relative_url }}"><span>repos</span></a>
+  <a class="door tree" href="{{ '/photos/' | relative_url }}"><span>photos</span></a>
+  <a class="door piano" href="{{ '/listening/' | relative_url }}"><span>listening</span></a>
+  <button class="door man" id="man"><span>play music</span></button>
+  <a class="door dog" href="{{ '/about/' | relative_url }}"><span>about me</span></a>
+  <a class="door ball" href="https://quiz.chinmaya.fyi"><span>play</span></a>
+  <button class="door window" data-theme><span>day / night</span></button>
+  <button class="door lamp" data-theme aria-label="light, day or night"><span>light</span></button>
+</div></main>
+<script>
+  var root = document.documentElement, stage = document.getElementById('stage'), man = document.getElementById('man');
+  root.classList.toggle('seen', root.classList.contains('night'));
+
+  // Day / night, shared with the other pages through localStorage
+  document.querySelectorAll('[data-theme]').forEach(function(b) {
+    b.onclick = function() {
+      var night = root.classList.toggle('night');
+      root.classList.remove('night-only');
+      root.classList.add('seen');
+      try { localStorage.setItem('theme', night ? 'night' : 'day'); } catch (e) {}
+    };
+  });
+
+  // Mouse over a thing: it stays sharp while the rest of the room blurs
+  var blur = document.querySelector('.blur');
+  if (matchMedia('(hover:hover)').matches) document.querySelectorAll('.door').forEach(function(d) {
+    d.onmouseenter = function() {
+      var b = blur.getBoundingClientRect(), r = d.getBoundingClientRect(), w = b.width, h = b.height;
+      var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + h + "'><filter id='f'><feGaussianBlur stdDeviation='8'/></filter><path filter='url(#f)' fill-rule='evenodd' d='M-99-99H" + (w + 99) + 'V' + (h + 99) + 'H-99zM' + (r.left - b.left - 6) + ' ' + (r.top - b.top - 6) + 'h' + (r.width + 12) + 'v' + (r.height + 12) + 'h-' + (r.width + 12) + "z'/></svg>";
+      blur.style.webkitMaskImage = blur.style.maskImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+      document.querySelector('.c-man').classList.toggle('keep', d === man || d.classList.contains('piano'));
+      document.querySelector('.c-dog').classList.toggle('keep', d.classList.contains('dog'));
+      stage.classList.add('focus');
+    };
+    d.onmouseleave = function() { stage.classList.remove('focus'); };
+  });
+
+  // The pianist: a slow jazz loop made with Web Audio, so there is no file to download
+  var ac, bus, timer = 0, bar = 0;
+  var CHORDS = [[50,57,60,65,69,76],[43,53,59,64,69,74],[48,55,59,62,67,71],[45,55,60,64,67,72]], TUNE = [[74,72,69],[71,69,64],[67,71,74],[72,67,64]];
+  function setup() {
+    ac = new (window.AudioContext || webkitAudioContext)();
+    bus = ac.createGain(); bus.gain.value = .5;
+    var lp = ac.createBiquadFilter(), comp = ac.createDynamicsCompressor(), room = ac.createConvolver(), wet = ac.createGain();
+    var n = ac.sampleRate * 2.6, ir = ac.createBuffer(2, n, ac.sampleRate);
+    for (var c = 0; c < 2; c++) for (var d = ir.getChannelData(c), i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    lp.type = 'lowpass'; lp.frequency.value = 2800; room.buffer = ir; wet.gain.value = .3;
+    bus.connect(lp).connect(comp).connect(ac.destination);
+    lp.connect(room).connect(wet).connect(comp);
+  }
+  function tone(midi, when, vol, len) {
+    var t = ac.currentTime + .01 + when, f = 440 * Math.pow(2, (midi - 69) / 12);
+    [1, .42, .16, .09, .04].forEach(function(a, i) {
+      var h = i + 1, o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = f * h * (1 + h * h * .00012);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol * a, t + .007);
+      g.gain.exponentialRampToValueAtTime(.0001, t + len / Math.pow(h, .6));
+      o.connect(g).connect(bus); o.start(t); o.stop(t + len);
+    });
+  }
+  function playBar() {
+    var i = bar++ % 4;
+    CHORDS[i].forEach(function(m, j) { tone(m, j * .028, j === 5 ? .12 : .075, 3); });
+    TUNE[i].forEach(function(m, j) { if (Math.random() > .25) tone(m + 12, 1.35 + j * .62 + (j % 2) * .09, .045, 2); });
+    tone(CHORDS[i][0], 1.8, .09, 2);
+  }
+  function music(on) {
+    clearInterval(timer); timer = 0;
+    if (on) { if (!ac) setup(); ac.resume(); playBar(); timer = setInterval(playBar, 3600); stage.classList.remove('focus'); }
+    else if (ac) ac.suspend();
+    stage.classList.toggle('playing', on);
+    man.firstChild.textContent = on ? 'stop music' : 'play music';
+  }
+  man.onclick = function() { music(!timer); };
+  document.addEventListener('visibilitychange', function() { if (document.hidden) music(false); });
+</script>
+</body>
+</html>

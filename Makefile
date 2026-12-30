@@ -24,7 +24,8 @@ docker-serve:
 verify:
 	docker run --rm -v "$$PWD":/srv -w /srv ruby:3.2 sh -c \
 	  "bundle config set path /tmp/bundle >/dev/null && bundle install >/dev/null && bundle exec jekyll build -d /tmp/out && rm -rf /srv/_site && cp -r /tmp/out /srv/_site"
-	@grep -q 'class="photo"' _site/index.html && echo "ok: photos section rendered" || (echo "FAIL: no photos rendered"; exit 1)
+	@grep -q 'class="photo"' _site/photos/index.html && echo "ok: photos section rendered" || (echo "FAIL: no photos rendered"; exit 1)
+	@for p in writing reading listening repos photos about; do grep -q "href=\"/$$p/\"" _site/index.html && test -f _site/$$p/index.html || { echo "FAIL: /$$p/ missing or not linked from the room"; exit 1; }; done; echo "ok: room links to every page"
 
 # Lint markdown (CLAUDE.md, README.md, _posts/*.md) with markdownlint in Docker. Config: .markdownlint-cli2.jsonc.
 lint-md:

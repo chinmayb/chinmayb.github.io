@@ -9,7 +9,7 @@ System Ruby is too old for Jekyll 4, so build in Docker before committing:
     make verify
 
 It runs `jekyll build` in a `ruby:3.2` container and checks that the photos
-section rendered into `_site/index.html`. Run it after any change to
+section rendered into `_site/photos/index.html` and that the home page links to every section. Run it after any change to
 `index.html`, `_layouts/`, `_includes/`, `_data/`, `assets/` or the Gemfile.
 
 To view the site, run `make docker-serve` and open <http://localhost:4000>
@@ -25,7 +25,11 @@ alt text.
 
 ## Tabs and URLs
 
-The home page lives in `_includes/home.html`. `index.html`, `reading/`, `listening/`,
+The home page (`index.html`) is a standalone illustrated room; every object is a plain link
+or button placed with CSS percentages. Its pictures are in `assets/images/room/`. The bicycle
+is clickable once `strava_url` is set in `_config.yml`.
+
+The tabs live in `_includes/home.html`. `writing/`, `reading/`, `listening/`,
 `repos/` and `photos/` each include it with a `tab=` value, so every tab has a real
 URL (e.g. chinmaya.fyi/photos/). Clicking a tab switches instantly and updates the
 URL with `history.pushState`. A new tab needs a section, a button and a folder.
