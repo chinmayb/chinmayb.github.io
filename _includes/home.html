@@ -8,80 +8,39 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <script>var s=localStorage.getItem('theme');if(s==='day'||(s===null&&new Date().getHours()>=6&&new Date().getHours()<19))document.documentElement.classList.add('day');</script>
 </head>
 <body>
-
-<!-- About overlay -->
-<div class="about-overlay" id="about-overlay">
-  <div class="about-panel">
-    <button class="about-close" id="about-close">✕</button>
-    <div class="about-label">about</div>
-    <p>Staff Software Engineer working on distributed systems, cloud infrastructure, and performance.</p>
-    <p>I write about things I'm learning — OS internals, Kubernetes, and whatever else catches my attention.</p>
-    <p>Also into Carnatic & classical music, chess, piano, and badminton.</p>
-    <div class="skill-list">
-      <span class="skill-pill">Go</span>
-      <span class="skill-pill">Python</span>
-      <span class="skill-pill">Kubernetes</span>
-      <span class="skill-pill">Docker</span>
-      <span class="skill-pill">AWS</span>
-      <span class="skill-pill">Distributed Systems</span>
-      <span class="skill-pill">Performance</span>
-    </div>
-  </div>
-</div>
 
 <div class="page">
 
   <header>
     <a class="site-name" href="{{ '/' | relative_url }}">{{ site.author }}</a>
-    <div class="header-actions">
-      <button class="theme-btn" id="theme-btn" aria-label="Toggle theme"></button>
-      <span class="about-btn" id="about-btn">about</span>
-    </div>
   </header>
 
-  <nav>
-    <button class="tab-btn{% if initial == "writing" %} active{% endif %}" data-tab="writing">Writing</button>
-    <button class="tab-btn{% if initial == "reading" %} active{% endif %}" data-tab="reading">Reading</button>
-    <button class="tab-btn{% if initial == "listening" %} active{% endif %}" data-tab="listening">Listening</button>
-    <button class="tab-btn{% if initial == "repos" %} active{% endif %}" data-tab="repos">Repos</button>
-    <button class="tab-btn{% if initial == "photos" %} active{% endif %}" data-tab="photos">Photos</button>
-  </nav>
-
-  <!-- Writing (default) -->
-  <section class="tab-section{% if initial == "writing" %} active{% endif %}" id="tab-writing">
-    <div class="landing-grid">
-      <ul class="post-list">
-        {% for post in site.posts %}
-        <li>
-          <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-          <div class="post-meta">
-            {% if post.tags.size > 0 %}
-            <a class="tag" href="{{ '/tags/' | relative_url }}#{{ post.tags | first | slugify }}">{{ post.tags | first }}</a>
-            {% endif %}
-            <span class="post-date">{{ post.date | date: "%b %Y" }}</span>
-          </div>
-        </li>
-        {% endfor %}
-      </ul>
-      <div class="lately">
-        <div class="lately-block">
-          <div class="section-label">reading</div>
-          <ul>{% include articles-widget.html %}</ul>
+  <!-- Writing -->
+  {% if initial == "writing" %}
+  <section class="tab-section" aria-label="Writing">
+    <ul class="post-list">
+      {% for post in site.posts %}
+      <li>
+        <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        <div class="post-meta">
+          {% if post.tags.size > 0 %}
+          <a class="tag" href="{{ '/tags/' | relative_url }}#{{ post.tags | first | slugify }}">{{ post.tags | first }}</a>
+          {% endif %}
+          <span class="post-date">{{ post.date | date: "%b %Y" }}</span>
         </div>
-        <div class="lately-block">
-          <div class="section-label">listening</div>
-          <ul>{% include podcasts-widget.html %}</ul>
-        </div>
-      </div>
-    </div>
+      </li>
+      {% endfor %}
+    </ul>
   </section>
+  {% endif %}
 
   <!-- Reading -->
-  <section class="tab-section{% if initial == "reading" %} active{% endif %}" id="tab-reading">
+  {% if initial == "reading" %}
+  <section class="tab-section" aria-label="Reading">
     <div class="sub-nav">
       <button class="sub-btn active" data-sub="articles">long articles</button>
       <button class="sub-btn" data-sub="books">books</button>
@@ -93,9 +52,11 @@
       {% include books-list.html %}
     </div>
   </section>
+  {% endif %}
 
   <!-- Listening -->
-  <section class="tab-section{% if initial == "listening" %} active{% endif %}" id="tab-listening">
+  {% if initial == "listening" %}
+  <section class="tab-section" aria-label="Listening">
     <div class="sub-nav">
       <button class="sub-btn active" data-sub="podcasts">podcasts</button>
       <button class="sub-btn" data-sub="audiobooks">audiobooks</button>
@@ -111,14 +72,18 @@
       <ul class="link-list">{% include listening-music.html %}</ul>
     </div>
   </section>
+  {% endif %}
 
   <!-- Repos -->
-  <section class="tab-section{% if initial == "repos" %} active{% endif %}" id="tab-repos">
+  {% if initial == "repos" %}
+  <section class="tab-section" aria-label="Repos">
     <ul class="repo-list">{% include repos-widget.html %}</ul>
   </section>
+  {% endif %}
 
   <!-- Photos -->
-  <section class="tab-section{% if initial == "photos" %} active{% endif %}" id="tab-photos">
+  {% if initial == "photos" %}
+  <section class="tab-section" aria-label="Photos">
     {% assign photos = site.data.photos %}
     {% if photos.size == 0 or photos == nil %}{% assign photos = site.data.photos_sample %}{% endif %}
     {% if photos.size > 0 %}
@@ -160,41 +125,19 @@
     <p class="empty-state">Photos are taking a short rest. Check back soon.</p>
     {% endif %}
   </section>
+  {% endif %}
 
+  {% if initial != "photos" %}
   <footer>
-    <a href="https://github.com/{{ site.github_username }}">github</a>
-    <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}">linkedin</a>
-    <a href="https://substack.com/@chinmayabharadwaj/notes">substack</a>
+    {% include social.html %}
     <span>© {{ site.time | date: "%Y" }}</span>
   </footer>
+  {% endif %}
 
 </div>
 
 <script>
-  // Main tab switching
-  var tabBtns = document.querySelectorAll('.tab-btn');
-  var tabSections = document.querySelectorAll('.tab-section');
-
-  var BASE = '{{ "/" | relative_url }}';
-
-  function showTab(name, push) {
-    tabBtns.forEach(function(b) { b.classList.toggle('active', b.dataset.tab === name); });
-    tabSections.forEach(function(s) { s.classList.toggle('active', s.id === 'tab-' + name); });
-    document.querySelector('footer').style.display = name === 'photos' ? 'none' : '';
-    if (push) history.pushState({ tab: name }, '', BASE + name + '/');
-    if (window.photoMusic) window.photoMusic(name === 'photos');
-  }
-
-  tabBtns.forEach(function(btn) {
-    btn.addEventListener('click', function() { showTab(btn.dataset.tab, true); });
-  });
-
-  window.addEventListener('popstate', function() {
-    var m = location.pathname.replace(BASE, '').split('/')[0];
-    showTab(document.getElementById('tab-' + m) ? m : 'writing', false);
-  });
-
-  // Photos: soft piano while the tab is open, fades in on the click that opens it
+  // Photos: soft piano while the page is open
   (function() {
     var audio = document.getElementById('photo-audio');
     var btn = document.getElementById('music-btn');
@@ -230,20 +173,14 @@
       sync();
       off ? stop() : play();
     });
-    window.photoMusic = function(open) {
-      if (open && !muted()) play();
-      if (!open && !audio.paused) stop();
-    };
     sync();
 
-    // Landing straight on /photos/: browsers block autoplay, so start on the first touch or key
-    if (document.getElementById('tab-photos').classList.contains('active')) {
-      var kick = function() {
-        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t) { window.removeEventListener(t, kick); });
-        if (!muted() && audio.paused) play();
-      };
-      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t) { window.addEventListener(t, kick, { passive: true }); });
-    }
+    // Browsers block autoplay, so start on the first touch or key
+    var kick = function() {
+      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t) { window.removeEventListener(t, kick); });
+      if (!muted() && audio.paused) play();
+    };
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t) { window.addEventListener(t, kick, { passive: true }); });
 
     // Lightbox
     var lb = document.getElementById('lightbox');
@@ -303,7 +240,7 @@
       b.addEventListener('click', function() { go(+b.dataset.dir); });
     });
     document.addEventListener('keydown', function(e) {
-      if (!slider() || !document.getElementById('tab-photos').classList.contains('active')) return;
+      if (!slider()) return;
       var dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
       if (dir) { e.preventDefault(); go(dir); }
     });
@@ -329,7 +266,7 @@
     });
   })();
 
-  // Sub-nav (Reading + Listening) — scoped to parent tab section
+  // Sub-nav (Reading + Listening)
   document.querySelectorAll('.sub-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
       var section = btn.closest('.tab-section');
@@ -339,51 +276,6 @@
       document.getElementById('sub-' + btn.dataset.sub).classList.add('active');
     });
   });
-
-  // About panel
-  var aboutBtn     = document.getElementById('about-btn');
-  var aboutOverlay = document.getElementById('about-overlay');
-  var aboutClose   = document.getElementById('about-close');
-
-  aboutBtn.addEventListener('click', function() {
-    aboutOverlay.classList.add('open');
-    aboutBtn.classList.add('active');
-  });
-
-  aboutClose.addEventListener('click', function() {
-    aboutOverlay.classList.remove('open');
-    aboutBtn.classList.remove('active');
-  });
-
-  aboutOverlay.addEventListener('click', function(e) {
-    if (e.target === aboutOverlay) {
-      aboutOverlay.classList.remove('open');
-      aboutBtn.classList.remove('active');
-    }
-  });
-
-  // Theme toggle
-  var themeBtn = document.getElementById('theme-btn');
-
-  function applyTheme(isDay) {
-    document.documentElement.classList.toggle('day', isDay);
-    themeBtn.textContent = isDay ? '☾' : '☀';
-  }
-
-  // Manual preference wins; fall back to time-based (6 AM – 7 PM = day)
-  var saved = localStorage.getItem('theme');
-  if (saved) {
-    applyTheme(saved === 'day');
-  } else {
-    applyTheme(new Date().getHours() >= 6 && new Date().getHours() < 19);
-  }
-
-  themeBtn.addEventListener('click', function() {
-    var isDay = !document.documentElement.classList.contains('day');
-    applyTheme(isDay);
-    localStorage.setItem('theme', isDay ? 'day' : 'night');
-  });
-  {% if initial == "photos" %}document.querySelector('footer').style.display = 'none';{% endif %}
 </script>
 
 </body>

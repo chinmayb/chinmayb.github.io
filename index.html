@@ -10,15 +10,18 @@
   <!-- Same theme rule as the other pages: saved choice first, then 6 AM - 7 PM is day -->
   <script>try{var s=localStorage.getItem('theme')}catch(e){}var h=new Date().getHours();if(s==='night'||(!s&&(h<6||h>=19)))document.documentElement.className='night night-only'</script>
   <style>
-    :root{--d:url({{ '/assets/images/room/wide-day.webp' | relative_url }});--n:url({{ '/assets/images/room/wide-night.webp' | relative_url }});--name:#fff}
+    :root{--d:url({{ '/assets/images/room/wide-day.webp' | relative_url }});--n:url({{ '/assets/images/room/wide-night.webp' | relative_url }});--db:url({{ '/assets/images/room/wide-day-blur.webp' | relative_url }});--nb:url({{ '/assets/images/room/wide-night-blur.webp' | relative_url }});--name:#fff}
     *{box-sizing:border-box;margin:0;padding:0}
     html,body{height:100%}
     main{position:fixed;inset:0;overflow:hidden}
     body{font:15px/1.6 Inter,-apple-system,sans-serif;color:#17161a;background:linear-gradient(#efe3cd 0 68%,#a3533a 68%)}
     a,button{font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}
-    header{position:fixed;z-index:2;inset:16px 28px auto;display:flex;justify-content:space-between;white-space:nowrap}
+    header{position:fixed;z-index:2;inset:16px 28px auto;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
     header a:hover{text-decoration:underline;text-underline-offset:4px}
-    header nav{font-size:14px;display:flex;gap:18px}
+    header nav{display:flex;gap:8px}
+    .social{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid}
+    .social svg{width:16px;fill:currentColor}
+    .social:hover,.social:focus-visible{background:#17161a;border-color:#17161a;color:#fff}
     h1{font-size:16px;font-weight:500;color:var(--name);text-transform:lowercase}
 
     /* The stage is the part of the picture that must stay visible; the picture itself spills past it to fill the screen */
@@ -27,15 +30,15 @@
     .img{background:var(--d) 0 0/100% 100%}
     .dark{opacity:0;transition:opacity .9s}
     .night .dark{opacity:1}
-    .night .dark,.seen .dark,.night .blur{background-image:var(--n)}
+    .night .dark,.seen .dark{background-image:var(--n)}
     .night-only .day{background-image:none}
-    .blur{filter:blur(6px);opacity:0;transition:opacity .35s;pointer-events:none}
+    /* Small, already-blurred pictures, so the browser never has to blur a full-size one live */
+    .blur{background-image:var(--db);opacity:0;transition:opacity .12s;pointer-events:none}
+    .night .blur{background-image:var(--nb)}
 
-    .ch{overflow:visible;pointer-events:none;transition:filter .4s}
+    .ch{overflow:visible;pointer-events:none}
     .night .ch{filter:brightness(.72) saturate(.95) sepia(.14)}
-    .focus .blur{opacity:1}
-    .focus .ch:not(.keep){filter:blur(2.5px)}
-    .night .focus .ch:not(.keep){filter:brightness(.72) sepia(.14) blur(2.5px)}
+    .focus .blur{opacity:1;transition-duration:.3s}
 
     /* Only the object's own outline (--h) takes clicks, not the box around it */
     .door{pointer-events:none}
@@ -45,7 +48,7 @@
     .door:hover span,.door:focus-visible span{opacity:1}
     .bike span,.ball span,.dog span{bottom:auto;top:calc(100% + 4px)}
     .desk span{left:22%;bottom:auto;top:55%}
-    @media(hover:none){.door span{pointer-events:auto;opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}}
+    @media(hover:none){.blur{display:none}.door span{pointer-events:auto;opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}}
     .lamp::before{content:"";position:absolute;left:50%;top:32%;width:1000%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#ffe2adbf,#ffc8774d 13%,#ffae5517 45%,#ff9d3c00);mix-blend-mode:screen;opacity:0;transition:opacity .9s;pointer-events:none}
     .night .lamp::before{opacity:1}
 
@@ -79,8 +82,8 @@
     .c-man{left:17.92%;top:41.25%;width:11.55%;height:49.17%}
     .c-dog{left:31.36%;top:84.05%;width:17.08%;height:13.59%}
     @media(max-aspect-ratio:4/5){
-    :root{--d:url({{ '/assets/images/room/tall-day.webp' | relative_url }});--n:url({{ '/assets/images/room/tall-night.webp' | relative_url }});--name:inherit}
-    header{inset:14px 16px auto}header nav{gap:11px;font-size:13px}
+    :root{--d:url({{ '/assets/images/room/tall-day.webp' | relative_url }});--n:url({{ '/assets/images/room/tall-night.webp' | relative_url }});--db:url({{ '/assets/images/room/tall-day-blur.webp' | relative_url }});--nb:url({{ '/assets/images/room/tall-night-blur.webp' | relative_url }});--name:inherit}
+    header{inset:14px 16px auto}
     .stage{--r:877/1299;--bot:0.1502}
     .img{left:-22.17%;top:-23.02%;width:148.22%;height:133.16%}
     .window{left:60.76%;top:1.51%;width:39.56%;height:29.59%;--h:polygon(0% 97%,5% 0%,97% 0%,100% 99%,94% 100%,5% 100%,0% 99%)}
@@ -102,7 +105,7 @@
     .door span{pointer-events:auto;opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}.lamp span{bottom:auto;top:calc(100% + 4px)}.ball span{left:auto;right:-4px;translate:0}
     }
     @media(min-aspect-ratio:2/1){.dog span{top:45%}.ball span{top:auto;bottom:calc(100% + 4px)}}
-    @media(max-width:359px){header{inset:14px 10px auto}h1{font-size:13px}header nav{gap:7px;font-size:12px}}
+    @media(max-width:359px){header{inset:14px 10px auto}h1{font-size:13px}header nav{gap:5px}}
     @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}.arm{transform:rotate(var(--a))}.playing .note{opacity:.8}}
   </style>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,9 +115,7 @@
 <header>
   <h1><a href="{{ '/about/' | relative_url }}">{{ site.author }}</a></h1>
   <nav aria-label="Elsewhere">
-    <a href="https://github.com/{{ site.github_username }}">github</a>
-    <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}">linkedin</a>
-    <a href="https://substack.com/@chinmayabharadwaj/notes">substack</a>
+    {% include social.html %}
   </nav>
 </header>
 <main><div class="stage" id="stage">
@@ -150,6 +151,7 @@
       var night = root.classList.toggle('night');
       root.classList.remove('night-only');
       root.classList.add('seen');
+      stage.classList.remove('focus');
       try { localStorage.setItem('theme', night ? 'night' : 'day'); } catch (e) {}
     };
   });
@@ -158,11 +160,10 @@
   var blur = document.querySelector('.blur');
   if (matchMedia('(hover:hover)').matches) document.querySelectorAll('.door').forEach(function(d) {
     d.onmouseenter = function() {
-      var b = blur.getBoundingClientRect(), r = d.getBoundingClientRect(), w = b.width, h = b.height;
-      var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + h + "'><filter id='f'><feGaussianBlur stdDeviation='8'/></filter><path filter='url(#f)' fill-rule='evenodd' d='M-99-99H" + (w + 99) + 'V' + (h + 99) + 'H-99zM' + (r.left - b.left - 6) + ' ' + (r.top - b.top - 6) + 'h' + (r.width + 12) + 'v' + (r.height + 12) + 'h-' + (r.width + 12) + "z'/></svg>";
-      blur.style.webkitMaskImage = blur.style.maskImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
-      document.querySelector('.c-man').classList.toggle('keep', d === man || d.classList.contains('piano'));
-      document.querySelector('.c-dog').classList.toggle('keep', d.classList.contains('dog'));
+      var b = blur.getBoundingClientRect(), r = d.getBoundingClientRect();
+      // A soft-edged hole: solid left/right of the thing, plus solid above/below it
+      var side = function(to, from, till) { return 'linear-gradient(' + to + ',#000 ' + (from - 14) + 'px,#0000 ' + (from + 2) + 'px ' + (till - 2) + 'px,#000 ' + (till + 14) + 'px)'; };
+      blur.style.webkitMaskImage = blur.style.maskImage = side('to right', r.left - b.left - 6, r.right - b.left + 6) + ',' + side('to bottom', r.top - b.top - 6, r.bottom - b.top + 6);
       stage.classList.add('focus');
     };
     d.onmouseleave = function() { stage.classList.remove('focus'); };

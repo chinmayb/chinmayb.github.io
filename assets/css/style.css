@@ -77,8 +77,7 @@ header {
   user-select: none;
 }
 
-.about-btn:hover,
-.about-btn.active {
+.about-btn:hover {
   color: var(--text);
   border-bottom-color: var(--text);
 }
@@ -98,41 +97,8 @@ header {
 
 .theme-btn:hover { color: var(--text); }
 
-/* ── Main nav ── */
-nav {
-  display: flex;
-  gap: 1.8rem;
-  margin-bottom: 2.5rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.75rem;
-}
-
-nav button {
-  background: none;
-  border: none;
-  padding: 0 0 0.75rem;
-  font: inherit;
-  font-size: 0.82rem;
-  color: var(--muted);
-  cursor: pointer;
-  letter-spacing: 0.01em;
-  margin-bottom: -0.76rem;
-  border-bottom: 2px solid transparent;
-  transition: color 0.15s;
-}
-
-nav button:hover { color: var(--text); }
-
-nav button.active {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-}
-
-/* ── Tab sections ── */
-.tab-section { display: none; }
-
-.tab-section.active {
-  display: block;
+/* ── Sections ── */
+.tab-section {
   animation: fadein 0.15s ease;
 }
 
@@ -140,38 +106,6 @@ nav button.active {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-
-/* ── Two-column landing ── */
-.landing-grid {
-  display: grid;
-  grid-template-columns: 1fr 200px;
-  gap: 3rem;
-  align-items: start;
-}
-
-.landing-grid > * { min-width: 0; }
-
-.lately {
-  border-left: 1px solid var(--border);
-  padding-left: 2rem;
-}
-
-.lately-block + .lately-block {
-  margin-top: 1.8rem;
-  padding-top: 1.8rem;
-  border-top: 1px solid var(--border);
-}
-
-.lately-block ul { list-style: none; }
-
-.lately-block li {
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.82rem;
-}
-
-.lately-block li:last-child { border-bottom: none; }
-.lately-block a:hover { text-decoration: underline; }
 
 /* ── Post list ── */
 .post-list { list-style: none; }
@@ -210,16 +144,6 @@ nav button.active {
   border: 1px solid var(--border);
   padding: 1px 5px;
   border-radius: 2px;
-}
-
-/* ── Section label ── */
-.section-label {
-  font-size: 0.66rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  margin-bottom: 0.8rem;
 }
 
 /* ── Link list (reading / listening) ── */
@@ -343,81 +267,9 @@ nav button.active {
   padding: 1rem 0;
 }
 
-/* ── About overlay ── */
-.about-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(0, 0, 0, 0.45);
-}
-
-.about-overlay.open { display: block; }
-
-.about-panel {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: min(360px, 90vw);
-  background: var(--surface);
-  border-left: 1px solid var(--border);
-  padding: 2.5rem 2rem;
-  overflow-y: auto;
-  animation: panelslide 0.22s ease;
-}
-
 @keyframes panelslide {
   from { transform: translateX(20px); opacity: 0; }
   to   { transform: translateX(0);    opacity: 1; }
-}
-
-.about-close {
-  position: absolute;
-  top: 1.2rem;
-  right: 1.4rem;
-  background: none;
-  border: none;
-  font: inherit;
-  font-size: 0.9rem;
-  color: var(--muted);
-  cursor: pointer;
-  line-height: 1;
-}
-
-.about-close:hover { color: var(--text); }
-
-.about-label {
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  margin-bottom: 1.3rem;
-}
-
-.about-panel p {
-  font-size: 0.86rem;
-  color: var(--text);
-  opacity: 0.8;
-  line-height: 1.8;
-  margin-bottom: 0.8rem;
-}
-
-.skill-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 1rem;
-}
-
-.skill-pill {
-  font-size: 0.68rem;
-  background: var(--tag-bg);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 2px 7px;
-  color: var(--muted);
 }
 
 /* ── Post page ── */
@@ -579,40 +431,30 @@ nav button.active {
 footer {
   margin-top: 3.5rem;
   display: flex;
-  gap: 1.2rem;
+  align-items: center;
+  gap: 0.6rem;
   font-size: 0.73rem;
   color: var(--muted);
 }
 
 footer a { color: var(--muted); }
 footer a:hover { color: var(--text); }
+footer span { margin-left: 0.6rem; }
+
+.social {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid;
+}
+
+.social svg { width: 16px; fill: currentColor; }
 
 /* ── Responsive ── */
 
-/* Grid collapses at 768px — covers phones in any orientation and prevents
-   Brave's fingerprint-protection viewport rounding from keeping 2-col on mobile */
-@media (max-width: 768px) {
-  .landing-grid {
-    grid-template-columns: 1fr;
-    row-gap: 0;
-  }
-
-  .lately {
-    border-left: none;
-    padding-left: 0;
-    border-top: 1px solid var(--border);
-    padding-top: 1.8rem;
-    margin-top: 1.8rem;
-  }
-}
-
 @media (max-width: 600px) {
   .page { padding: 2rem 1.2rem 4rem; }
-
-  nav { gap: 1.2rem; overflow-x: auto; }
-  nav button { white-space: nowrap; flex-shrink: 0; }
-
-  .about-panel { width: 100vw; }
 }
 
 /* ── Photos ── */

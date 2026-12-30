@@ -1,6 +1,0 @@
-{% assign longread_doc = site.longreads | where: "title", "Long Reads" | first %}
-{% if longread_doc %}
-  {% for item in longread_doc.articles limit: 3 %}
-    <li><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a></li>
-  {% endfor %}
-{% endif %}

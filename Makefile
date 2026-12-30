@@ -27,6 +27,12 @@ verify:
 	@grep -q 'class="photo"' _site/photos/index.html && echo "ok: photos section rendered" || (echo "FAIL: no photos rendered"; exit 1)
 	@for p in writing reading listening repos photos about; do grep -q "href=\"/$$p/\"" _site/index.html && test -f _site/$$p/index.html || { echo "FAIL: /$$p/ missing or not linked from the room"; exit 1; }; done; echo "ok: room links to every page"
 
+# Browser tests in Chrome and Firefox (needs Node 20+). Builds into _tests/.site, so a running docker-serve is not disturbed.
+test-ui:
+	docker run --rm -v "$$PWD":/srv -w /srv ruby:3.2 sh -c \
+	  "bundle config set path /tmp/bundle >/dev/null && bundle install >/dev/null && bundle exec jekyll build -q -d _tests/.site"
+	cd _tests && npm ci --no-audit --no-fund && npx playwright install chromium firefox && npx playwright test
+
 # Lint markdown (CLAUDE.md, README.md, _posts/*.md) with markdownlint in Docker. Config: .markdownlint-cli2.jsonc.
 lint-md:
 	docker run --rm -v "$$PWD":/workdir davidanson/markdownlint-cli2:latest
@@ -39,4 +45,4 @@ post:
 	$(EDITOR) $$file; \
 	echo "Created $$file"
 
-.PHONY: serve docker-serve verify lint-md reads books podcasts repos post
+.PHONY: serve docker-serve verify lint-md reads books podcasts repos post test-ui
