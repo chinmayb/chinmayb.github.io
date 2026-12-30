@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <script>var s=localStorage.getItem('theme');if(s==='day'||(s===null&&new Date().getHours()>=6&&new Date().getHours()<19))document.documentElement.classList.add('day');</script>
 </head>
 <body>
@@ -129,9 +129,7 @@
 
   {% if initial != "photos" %}
   <footer>
-    <a href="https://github.com/{{ site.github_username }}">github</a>
-    <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}">linkedin</a>
-    <a href="https://substack.com/@chinmayabharadwaj/notes">substack</a>
+    {% include social.html %}
     <span>© {{ site.time | date: "%Y" }}</span>
   </footer>
   {% endif %}

@@ -16,9 +16,12 @@
     main{position:fixed;inset:0;overflow:hidden}
     body{font:15px/1.6 Inter,-apple-system,sans-serif;color:#17161a;background:linear-gradient(#efe3cd 0 68%,#a3533a 68%)}
     a,button{font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}
-    header{position:fixed;z-index:2;inset:16px 28px auto;display:flex;justify-content:space-between;white-space:nowrap}
+    header{position:fixed;z-index:2;inset:16px 28px auto;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
     header a:hover{text-decoration:underline;text-underline-offset:4px}
-    header nav{font-size:14px;display:flex;gap:18px}
+    header nav{display:flex;gap:8px}
+    .social{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid}
+    .social svg{width:16px;fill:currentColor}
+    .social:hover,.social:focus-visible{background:#17161a;border-color:#17161a;color:#fff}
     h1{font-size:16px;font-weight:500;color:var(--name);text-transform:lowercase}
 
     /* The stage is the part of the picture that must stay visible; the picture itself spills past it to fill the screen */
@@ -80,7 +83,7 @@
     .c-dog{left:31.36%;top:84.05%;width:17.08%;height:13.59%}
     @media(max-aspect-ratio:4/5){
     :root{--d:url({{ '/assets/images/room/tall-day.webp' | relative_url }});--n:url({{ '/assets/images/room/tall-night.webp' | relative_url }});--db:url({{ '/assets/images/room/tall-day-blur.webp' | relative_url }});--nb:url({{ '/assets/images/room/tall-night-blur.webp' | relative_url }});--name:inherit}
-    header{inset:14px 16px auto}header nav{gap:11px;font-size:13px}
+    header{inset:14px 16px auto}
     .stage{--r:877/1299;--bot:0.1502}
     .img{left:-22.17%;top:-23.02%;width:148.22%;height:133.16%}
     .window{left:60.76%;top:1.51%;width:39.56%;height:29.59%;--h:polygon(0% 97%,5% 0%,97% 0%,100% 99%,94% 100%,5% 100%,0% 99%)}
@@ -102,7 +105,7 @@
     .door span{pointer-events:auto;opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}.lamp span{bottom:auto;top:calc(100% + 4px)}.ball span{left:auto;right:-4px;translate:0}
     }
     @media(min-aspect-ratio:2/1){.dog span{top:45%}.ball span{top:auto;bottom:calc(100% + 4px)}}
-    @media(max-width:359px){header{inset:14px 10px auto}h1{font-size:13px}header nav{gap:7px;font-size:12px}}
+    @media(max-width:359px){header{inset:14px 10px auto}h1{font-size:13px}header nav{gap:5px}}
     @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}.arm{transform:rotate(var(--a))}.playing .note{opacity:.8}}
   </style>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,9 +115,7 @@
 <header>
   <h1><a href="{{ '/about/' | relative_url }}">{{ site.author }}</a></h1>
   <nav aria-label="Elsewhere">
-    <a href="https://github.com/{{ site.github_username }}">github</a>
-    <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}">linkedin</a>
-    <a href="https://substack.com/@chinmayabharadwaj/notes">substack</a>
+    {% include social.html %}
   </nav>
 </header>
 <main><div class="stage" id="stage">

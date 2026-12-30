@@ -431,13 +431,25 @@ header {
 footer {
   margin-top: 3.5rem;
   display: flex;
-  gap: 1.2rem;
+  align-items: center;
+  gap: 0.6rem;
   font-size: 0.73rem;
   color: var(--muted);
 }
 
 footer a { color: var(--muted); }
 footer a:hover { color: var(--text); }
+footer span { margin-left: 0.6rem; }
+
+.social {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid;
+}
+
+.social svg { width: 16px; fill: currentColor; }
 
 /* ── Responsive ── */
 
