@@ -141,38 +141,6 @@ nav button.active {
   to   { opacity: 1; }
 }
 
-/* ── Two-column landing ── */
-.landing-grid {
-  display: grid;
-  grid-template-columns: 1fr 200px;
-  gap: 3rem;
-  align-items: start;
-}
-
-.landing-grid > * { min-width: 0; }
-
-.lately {
-  border-left: 1px solid var(--border);
-  padding-left: 2rem;
-}
-
-.lately-block + .lately-block {
-  margin-top: 1.8rem;
-  padding-top: 1.8rem;
-  border-top: 1px solid var(--border);
-}
-
-.lately-block ul { list-style: none; }
-
-.lately-block li {
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.82rem;
-}
-
-.lately-block li:last-child { border-bottom: none; }
-.lately-block a:hover { text-decoration: underline; }
-
 /* ── Post list ── */
 .post-list { list-style: none; }
 
@@ -210,16 +178,6 @@ nav button.active {
   border: 1px solid var(--border);
   padding: 1px 5px;
   border-radius: 2px;
-}
-
-/* ── Section label ── */
-.section-label {
-  font-size: 0.66rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  margin-bottom: 0.8rem;
 }
 
 /* ── Link list (reading / listening) ── */
@@ -591,21 +549,6 @@ footer a:hover { color: var(--text); }
 
 /* Grid collapses at 768px — covers phones in any orientation and prevents
    Brave's fingerprint-protection viewport rounding from keeping 2-col on mobile */
-@media (max-width: 768px) {
-  .landing-grid {
-    grid-template-columns: 1fr;
-    row-gap: 0;
-  }
-
-  .lately {
-    border-left: none;
-    padding-left: 0;
-    border-top: 1px solid var(--border);
-    padding-top: 1.8rem;
-    margin-top: 1.8rem;
-  }
-}
-
 @media (max-width: 600px) {
   .page { padding: 2rem 1.2rem 4rem; }
 

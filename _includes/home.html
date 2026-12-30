@@ -53,31 +53,19 @@
 
   <!-- Writing (default) -->
   <section class="tab-section{% if initial == "writing" %} active{% endif %}" id="tab-writing">
-    <div class="landing-grid">
-      <ul class="post-list">
-        {% for post in site.posts %}
-        <li>
-          <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-          <div class="post-meta">
-            {% if post.tags.size > 0 %}
-            <a class="tag" href="{{ '/tags/' | relative_url }}#{{ post.tags | first | slugify }}">{{ post.tags | first }}</a>
-            {% endif %}
-            <span class="post-date">{{ post.date | date: "%b %Y" }}</span>
-          </div>
-        </li>
-        {% endfor %}
-      </ul>
-      <div class="lately">
-        <div class="lately-block">
-          <div class="section-label">reading</div>
-          <ul>{% include articles-widget.html %}</ul>
+    <ul class="post-list">
+      {% for post in site.posts %}
+      <li>
+        <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        <div class="post-meta">
+          {% if post.tags.size > 0 %}
+          <a class="tag" href="{{ '/tags/' | relative_url }}#{{ post.tags | first | slugify }}">{{ post.tags | first }}</a>
+          {% endif %}
+          <span class="post-date">{{ post.date | date: "%b %Y" }}</span>
         </div>
-        <div class="lately-block">
-          <div class="section-label">listening</div>
-          <ul>{% include podcasts-widget.html %}</ul>
-        </div>
-      </div>
-    </div>
+      </li>
+      {% endfor %}
+    </ul>
   </section>
 
   <!-- Reading -->

@@ -26,7 +26,8 @@ alt text.
 ## Tabs and URLs
 
 The home page (`index.html`) is a standalone illustrated room; every object is a plain link
-or button placed with CSS percentages. Its pictures are in `assets/images/room/`. The bicycle
+or button placed with CSS percentages. Its pictures are in `assets/images/room/`;
+each room has a small `-blur.webp` copy for the hover effect (480 px wide, `gblur=sigma=1.8`, quality 92 in ffmpeg), so remake it if the room changes. The bicycle
 is clickable once `strava_url` is set in `_config.yml`.
 
 The tabs live in `_includes/home.html`. `writing/`, `reading/`, `listening/`,
