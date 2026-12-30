@@ -27,6 +27,7 @@ baseurl: ""
 url: ""
 github_username: chinmayb
 linkedin_username: chinmayabharadwaj
+strava_url: # paste your Strava profile link here to make the bicycle on the home page clickable
 
 # Build settings
 theme: minima
