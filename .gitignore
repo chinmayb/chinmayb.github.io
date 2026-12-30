@@ -5,3 +5,7 @@ _site
 Gemfile.lock
 vendor
 _data/photos.json
+_tests/node_modules
+_tests/.site
+_tests/test-results
+_tests/playwright-report

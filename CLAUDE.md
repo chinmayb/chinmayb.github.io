@@ -15,6 +15,15 @@ section rendered into `_site/photos/index.html` and that the home page links to 
 To view the site, run `make docker-serve` and open <http://localhost:4000>
 (`make serve` needs a local Ruby 3+, which this machine lacks).
 
+## Browser tests
+
+    make test-ui
+
+Runs `_tests/site.spec.js` with Playwright in Chrome and Firefox, at desktop and phone
+sizes. GitHub runs the same tests on every PR (`.github/workflows/test.yml`). The tests
+click fixed spots on the room picture (`WIDE` and `TALL`, in %), so update those if an
+object moves, and add a line there for a new object.
+
 ## Markdown lint
 
 Run `make lint-md` after adding or editing any `.md` file (posts in `_posts/`,
