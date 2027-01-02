@@ -52,11 +52,8 @@
     .tag rect,.qz rect{fill:var(--chip);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
     .tag text,.qz text{font:600 21px Inter,sans-serif;fill:var(--ink);text-anchor:middle}
     @media(hover:none){.o:hover{transform:none;filter:none}}
-    /* Touch screens: the room stands still, every name is always shown, a tap opens */
-    @media(hover:none){.stage{touch-action:manipulation}#room{cursor:default}.tag,.qz{opacity:1}.qz{pointer-events:auto}}
-    /* Portrait: the same room re-arranged in rows so all of it fits the screen (see PORTRAIT in the script) */
-    #room.tall .shell{display:none}
-    #room.tall .tag,#room.tall .qz{transform-box:fill-box;transform-origin:center;transform:scale(1.5)}
+    /* Touch screens: the room stands still and shows no labels; a tap opens */
+    @media(hover:none){.stage{touch-action:manipulation}#room{cursor:default}.tag,.qz{display:none}}
 
 
     .tail{transform-box:fill-box;transform-origin:0% 100%;animation:wag 3.4s ease-in-out infinite}@keyframes wag{50%{transform:rotate(-14deg)}}
@@ -373,37 +370,14 @@
       cam = document.getElementById('cam'), man = document.getElementById('man'), mantext = document.getElementById('mantext');
 
   // Camera: wheel, pinch, drag and the + - 0 keys on a mouse; a touch screen is still (the room is fitted once).
-  var s = { k: 1, x: 0, y: 0 }, KMIN = .12, KMAX = 5, moved = 0, touchy = matchMedia('(hover:none)').matches, tall = false;
-
-  // Portrait: the same objects, moved into rows [dx, dy] so the whole room fits a narrow screen at a readable size.
-  var PORTRAIT = [
-    ['#window', -1066, -19], ['#poster', -320, -98], ['#lamp', 406, -16], ['.glow', 406, -16],
-    ['#piano', 0, 308], ['#man', 0, 308], ['.notes', 0, 308], ['#shelf', 0, 308],
-    ['.shadow[cx="230"]', 0, 308], ['.shadow[cx="500"]', 0, 308], ['.shadow[cx="720"]', 0, 308],
-    ['#desk', -1135, 610], ['.shadow[cx="1300"]', -1135, 610],
-    ['#tree', -490, 610], ['.shadow[cx="1010"]', -490, 610],
-    ['#ball', -370, 500], ['#rug', -262, 732], ['#dog', -262, 732]
-  ].map(function(r) {
-    var el = document.querySelector(r[0]), g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    el.parentNode.insertBefore(g, el); g.appendChild(el); return { g: g, t: 'translate(' + r[1] + ' ' + r[2] + ')' };
-  });
-  function layout(on) {
-    tall = on; svg.classList.toggle('tall', on);
-    PORTRAIT.forEach(function(r) { if (on) r.g.setAttribute('transform', r.t); else r.g.removeAttribute('transform'); });
-  }
+  var s = { k: 1, x: 0, y: 0 }, KMIN = .12, KMAX = 5, moved = 0, touchy = matchMedia('(hover:none)').matches;
 
   function draw() { cam.setAttribute('transform', 'translate(' + s.x + ' ' + s.y + ') scale(' + s.k + ')'); }
   function fit() {
-    var w = svg.clientWidth, h = svg.clientHeight, top = 64;
-    layout(w < h * .8);
-    if (tall) {                                                  // phones upright: rows, the whole height in view
-      s.k = Math.min(w / 920, (h - top - 12) / 1500);
-      s.x = w / 2 - 450 * s.k; s.y = top + (h - top) / 2 - 760 * s.k;
-    } else {                                                     // wide screens: the whole room, small, in white space
-      s.k = Math.min(.62 * w / 1720, .62 * h / 745);
-      s.x = w / 2 - 860 * s.k; s.y = h / 2 + 12 - 430 * s.k;
-    }
-    draw();
+    var w = svg.clientWidth, h = svg.clientHeight;
+    // Touch screens: the whole room across the width. Wide screens: the whole room, small, in white space.
+    s.k = touchy ? Math.min(.96 * w / 1720, .96 * h / 745) : Math.min(.62 * w / 1720, .62 * h / 745);
+    s.x = w / 2 - 860 * s.k; s.y = h / 2 + 12 - 430 * s.k; draw();
   }
   function pt(x, y) { var p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(svg.getScreenCTM().inverse()); }
   function zoomAt(f, x, y) {
@@ -456,7 +430,7 @@
   // The ball rolls along the floor when clicked, and turns round at the ends
   var mv = document.getElementById('ballmv'), spin = document.getElementById('ballrot'), bx = 0, bd = 1, br = 0;
   act('ball', function() {
-    var d = tall ? 100 : 220, lim = tall ? 110 : 290, nx = bx + bd * d;   // in a row the ball has less floor
+    var d = 220, lim = 290, nx = bx + bd * d;
     if (nx > lim || nx < -lim) { bd = -bd; nx = bx + bd * d; }
     br += (nx - bx) / 30 * 57.3; bx = nx;
     mv.style.transform = 'translate(' + bx + 'px,0)'; spin.style.transform = 'rotate(' + br + 'deg)';

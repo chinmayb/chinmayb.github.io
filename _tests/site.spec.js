@@ -1,8 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 // One spot on each drawn object: its id and a point in the room's own drawing coordinates (the numbers used in
-// the drawing). They are converted to screen pixels through the object itself, so the portrait rows (phones)
-// and a click area that drifts off its object are both covered.
+// the drawing). They are converted to screen pixels through the object itself, so a click area that drifts off its object are both covered.
 const SPOTS = {
   poster: ['poster', 965, 195], shelf: ['shelf', 760, 330], desk: ['desk', 1400, 472], tree: ['tree', 1010, 626],
   piano: ['piano', 119, 506], man: ['man', 538, 439], dog: ['dog', 700, 668], ball: ['ball', 1130, 712],
@@ -19,7 +18,6 @@ const night = (page) => page.evaluate(() => document.documentElement.classList.c
 // Show the whole room (bigger than the starting view on a wide screen, so the clicks are easy to land)
 async function showAll(page) {
   await page.evaluate(() => {
-    if (tall) return;
     var w = svg.clientWidth, h = svg.clientHeight;
     s.k = Math.min(w / 1800, h / 800); s.x = (w - 1720 * s.k) / 2; s.y = (h - 800 * s.k) / 2; draw();
   });
@@ -63,27 +61,18 @@ test('room: the shelf right behind the pianist still opens reading', async ({ pa
   await expect(page).toHaveURL('/reading/');
 });
 
-test('room: on a portrait phone everything fits the screen, the labels show and nothing pans', async ({ page }) => {
+test('room: on a phone the whole room is in view, has no labels and nothing pans', async ({ page }) => {
   await page.goto('/');
   test.skip(!(isPhone() && await touchy(page)), 'touch screens only');
-  expect(await page.evaluate(() => tall)).toBe(true);
-  const box = await page.evaluate(() => {
-    const w = innerWidth, h = innerHeight, out = [];
-    const bad = (name, r) => { if (r.left < 0 || r.top < 0 || r.right > w || r.bottom > h) out.push(name + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round)); };
-    // each object's own shapes, then each label as drawn
-    for (const el of document.querySelectorAll('#room .o')) {
-      for (const sh of el.querySelectorAll('path,circle,ellipse,rect')) if (!sh.closest('.tag,.qz')) bad(el.id, sh.getBoundingClientRect());
-    }
-    for (const el of document.querySelectorAll('#room .tag rect, #room .qz rect')) bad(el.nextSibling.textContent, el.getBoundingClientRect());
-    return out;
-  });
-  expect(box).toEqual([]);
-  await expect(page.locator('#dog .tag')).toHaveCSS('opacity', '1');
+  const out = await page.evaluate(() => [...document.querySelectorAll('#room .o')].filter((el) => {
+    const r = el.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth;
+  }).map((el) => el.id));
+  expect(out).toEqual([]);
+  await expect(page.locator('.tag').first()).toBeHidden();
   const at = await page.evaluate(() => [s.k, s.x, s.y]);
   await page.touchscreen.tap(195, 100);
   await page.touchscreen.tap(195, 100);
   expect(await page.evaluate(() => [s.k, s.x, s.y])).toEqual(at);
-  await expect(page.locator('#laptop')).toHaveCount(0);
 });
 
 test('room: starts zoomed out, the keys zoom and 0 fits, and two quick clicks on empty space fit', async ({ page }) => {
@@ -139,7 +128,7 @@ test('room: the ball rolls when clicked, and the quiz link is on its label', asy
   const moved = () => page.evaluate(() => document.getElementById('ballmv').style.transform);
   expect(await moved()).toBe('');
   await press(page, SPOTS.ball);
-  await expect.poll(moved).toMatch(/^translate\((220|100)px/);
+  await expect.poll(moved).toMatch(/^translate\(220px/);
   await expect(page).toHaveURL('/');
   await expect(page.locator('a.qz')).toHaveAttribute('href', 'https://quiz.chinmaya.fyi');
 });

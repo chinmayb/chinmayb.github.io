@@ -37,9 +37,8 @@ alt text.
 The home page (`index.html`) is a standalone pen-and-ink drawing of a room: one inline SVG,
 drawn in a fixed coordinate space that a camera (`#cam`) moves and scales. With a mouse, wheel,
 drag and the +, - and 0 keys zoom and pan it (two quick clicks on empty space reset the view).
-A touch screen is still: nothing pans or zooms, every label is always shown and one tap opens.
-On a portrait screen (`tall` in the script) the same objects are moved into rows (the `PORTRAIT`
-offsets) so the whole room fits; the desktop drawing is untouched. There are no on-screen buttons.
+A touch screen is still: the same room is fitted across the width, nothing pans or zooms,
+labels are hidden and one tap opens. There are no on-screen buttons.
 Every object is an `<a class="o">` link (or a `<g class="o">` button for the lamp, window, pianist
 and ball) with a label that shows on hover. The desk is the only link to writing (there is no
 repos link on the room; `repos/` still exists). Colours come from
