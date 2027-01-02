@@ -52,10 +52,11 @@
     .tag rect,.qz rect{fill:var(--chip);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
     .tag text,.qz text{font:600 21px Inter,sans-serif;fill:var(--ink);text-anchor:middle}
     @media(hover:none){.o:hover{transform:none;filter:none}}
-    .o.on{transform:translateY(-5px);filter:drop-shadow(0 7px 4px rgba(0,0,0,.25))}
-    .o.on .tag{opacity:1}
-    .hint{display:none}
-    @media(hover:none){.hint{display:block;position:absolute;z-index:1;left:0;right:0;top:88px;text-align:center;font-size:13px;opacity:.7;pointer-events:none;transition:opacity .5s}.hint.gone{opacity:0}}
+    /* Touch screens: the room stands still, every name is always shown, a tap opens */
+    @media(hover:none){.stage{touch-action:manipulation}#room{cursor:default}.tag,.qz{opacity:1}.qz{pointer-events:auto}}
+    /* Portrait: the same room re-arranged in rows so all of it fits the screen (see PORTRAIT in the script) */
+    #room.tall .shell{display:none}
+    #room.tall .tag,#room.tall .qz{transform-box:fill-box;transform-origin:center;transform:scale(1.5)}
 
 
     .tail{transform-box:fill-box;transform-origin:0% 100%;animation:wag 3.4s ease-in-out infinite}@keyframes wag{50%{transform:rotate(-14deg)}}
@@ -88,7 +89,7 @@
 <g id="cam">
 
 <!-- room shell: left wall, floor with tiles, fading at the edges -->
-<g mask="url(#fade)">
+<g class="shell" mask="url(#fade)">
   <path class="ink f2" d="M-200 -140L300 20V600L-200 760Z"/>
   <path class="hat" d="M-200 -140L300 20V600L-200 760Z" opacity=".35"/>
   <path class="ink thin" d="M-200 700L300 585M-200 640L300 570" opacity=".0"/>
@@ -245,13 +246,10 @@
 
   <path class="ink f0" d="M1250 560H1310V600M1255 560V650M1310 600V650M1250 560V520H1300V560"/>
   <path class="ink f3" d="M1250 560H1310V578H1250Z"/>
-  <g class="tag"><rect x="1222" y="672" width="86" height="38"/><text x="1265" y="699">writing</text></g>
-</a>
-<a class="o" id="laptop" href="{{ '/repos/' | relative_url }}" aria-label="repos">
   <path class="ink f2" d="M1344 452V392H1410V452Z"/><rect class="ink thin f0" x="1352" y="400" width="50" height="36"/>
   <path class="ink f1" d="M1334 452H1422L1432 462H1322Z"/>
   <path class="ink thin" d="M1360 414H1378M1360 422H1390"/>
-  <g class="tag"><rect x="1338" y="346" width="78" height="38"/><text x="1377" y="373">repos</text></g>
+  <g class="tag"><rect x="1222" y="672" width="86" height="38"/><text x="1265" y="699">writing</text></g>
 </a>
 
 <!-- plant -->
@@ -292,9 +290,9 @@
 
 <g class="notes" aria-hidden="true"><text class="note" x="300" y="330">♪</text><text class="note" x="330" y="316" style="animation-delay:1.1s">♫</text><text class="note" x="360" y="330" style="animation-delay:2.2s">♪</text><text class="note" x="390" y="316" style="animation-delay:3.3s">♫</text></g>
 <!-- rug -->
-<ellipse class="ink f1" cx="712" cy="684" rx="270" ry="46"/>
+<g id="rug"><ellipse class="ink f1" cx="712" cy="684" rx="270" ry="46"/>
 <ellipse class="ink thin" cx="712" cy="684" rx="230" ry="33"/>
-<path class="hat" d="M470 690C560 722 860 728 950 690C930 716 860 736 712 738C560 738 490 714 470 690Z" opacity=".35"/>
+<path class="hat" d="M470 690C560 722 860 728 950 690C930 716 860 736 712 738C560 738 490 714 470 690Z" opacity=".35"/></g>
 
 <!-- dog -->
 <a class="o" id="dog" href="{{ '/about/' | relative_url }}" aria-label="about me">
@@ -369,20 +367,43 @@
 
 </g>
 </svg>
-<p class="hint" id="hint">Tap an object to zoom in · pinch to zoom · double-tap empty space to reset</p>
 </div></main>
 <script>
   var root = document.documentElement, stage = document.getElementById('stage'), svg = document.getElementById('room'),
       cam = document.getElementById('cam'), man = document.getElementById('man'), mantext = document.getElementById('mantext');
 
-  // Camera: wheel, pinch, drag, + - 0 keys and the round buttons. Starts zoomed out.
-  var s = { k: 1, x: 0, y: 0 }, KMIN = .12, KMAX = 5, moved = 0;
+  // Camera: wheel, pinch, drag and the + - 0 keys on a mouse; a touch screen is still (the room is fitted once).
+  var s = { k: 1, x: 0, y: 0 }, KMIN = .12, KMAX = 5, moved = 0, touchy = matchMedia('(hover:none)').matches, tall = false;
+
+  // Portrait: the same objects, moved into rows [dx, dy] so the whole room fits a narrow screen at a readable size.
+  var PORTRAIT = [
+    ['#window', -1066, -19], ['#poster', -320, -98], ['#lamp', 406, -16], ['.glow', 406, -16],
+    ['#piano', 0, 308], ['#man', 0, 308], ['.notes', 0, 308], ['#shelf', 0, 308],
+    ['.shadow[cx="230"]', 0, 308], ['.shadow[cx="500"]', 0, 308], ['.shadow[cx="720"]', 0, 308],
+    ['#desk', -1135, 610], ['.shadow[cx="1300"]', -1135, 610],
+    ['#tree', -490, 610], ['.shadow[cx="1010"]', -490, 610],
+    ['#ball', -370, 500], ['#rug', -262, 732], ['#dog', -262, 732]
+  ].map(function(r) {
+    var el = document.querySelector(r[0]), g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    el.parentNode.insertBefore(g, el); g.appendChild(el); return { g: g, t: 'translate(' + r[1] + ' ' + r[2] + ')' };
+  });
+  function layout(on) {
+    tall = on; svg.classList.toggle('tall', on);
+    PORTRAIT.forEach(function(r) { if (on) r.g.setAttribute('transform', r.t); else r.g.removeAttribute('transform'); });
+  }
+
   function draw() { cam.setAttribute('transform', 'translate(' + s.x + ' ' + s.y + ') scale(' + s.k + ')'); }
   function fit() {
-    var w = svg.clientWidth, h = svg.clientHeight, cx = 860, cy = 430;
-    if (w < h * .8) { s.k = Math.max(.2, w / 1540); cx = 770; cy = 440; }  // phones: the whole room in view; tapping an object zooms to it
-    else s.k = Math.min(.62 * w / 1720, .62 * h / 745);                  // desktop: the whole room, small, in white space
-    s.x = w / 2 - cx * s.k; s.y = h / 2 + 12 - cy * s.k; draw();
+    var w = svg.clientWidth, h = svg.clientHeight, top = 64;
+    layout(w < h * .8);
+    if (tall) {                                                  // phones upright: rows, the whole height in view
+      s.k = Math.min(w / 920, (h - top - 12) / 1500);
+      s.x = w / 2 - 450 * s.k; s.y = top + (h - top) / 2 - 760 * s.k;
+    } else {                                                     // wide screens: the whole room, small, in white space
+      s.k = Math.min(.62 * w / 1720, .62 * h / 745);
+      s.x = w / 2 - 860 * s.k; s.y = h / 2 + 12 - 430 * s.k;
+    }
+    draw();
   }
   function pt(x, y) { var p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(svg.getScreenCTM().inverse()); }
   function zoomAt(f, x, y) {
@@ -391,63 +412,31 @@
   }
   function mid() { var r = svg.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
   function step(f) { var c = mid(); zoomAt(f, c[0], c[1]); }
-  svg.addEventListener('wheel', function(e) { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.clientX, e.clientY); }, { passive: false });
-  var ptrs = {};
-  svg.addEventListener('pointerdown', function(e) { cancelAnimationFrame(anim); document.getElementById('hint').classList.add('gone'); ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; });
-  svg.addEventListener('pointermove', function(e) {
-    var p = ptrs[e.pointerId]; if (!p) return;
-    var ids = Object.keys(ptrs);
-    if (ids.length === 2) {
-      var a = ptrs[ids[0]], b = ptrs[ids[1]], d0 = Math.hypot(a.x - b.x, a.y - b.y);
-      p.x = e.clientX; p.y = e.clientY;
-      if (d0 > 0) zoomAt(Math.hypot(a.x - b.x, a.y - b.y) / d0, (a.x + b.x) / 2, (a.y + b.y) / 2);
-      moved = 9; return;
+  if (!touchy) {
+    svg.addEventListener('wheel', function(e) { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.clientX, e.clientY); }, { passive: false });
+    var drag = null, lastTap = 0;
+    svg.addEventListener('pointerdown', function(e) { drag = { x: e.clientX, y: e.clientY }; moved = 0; });
+    svg.addEventListener('pointermove', function(e) {
+      if (!drag) return;
+      var q0 = pt(drag.x, drag.y), q1 = pt(e.clientX, e.clientY);
+      moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y);
+      if (moved > 6) { svg.classList.add('drag'); s.x += q1.x - q0.x; s.y += q1.y - q0.y; draw(); }
+      drag.x = e.clientX; drag.y = e.clientY;
+    });
+    // Two quick clicks on empty space bring the whole room back
+    function up(e) {
+      var was = drag; drag = null; svg.classList.remove('drag');
+      if (e.type !== 'pointerup' || !was || moved > 6 || e.target.closest('.o')) return;
+      var t = performance.now();
+      if (t - lastTap < 350) { lastTap = 0; fit(); } else lastTap = t;
     }
-    var q0 = pt(p.x, p.y), q1 = pt(e.clientX, e.clientY);
-    moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y);
-    if (moved > 6) { svg.classList.add('drag'); s.x += q1.x - q0.x; s.y += q1.y - q0.y; draw(); }
-    p.x = e.clientX; p.y = e.clientY;
-  });
-  // Two quick taps or clicks on empty space bring the whole room back
-  var lastTap = 0;
-  function up(e) {
-    var p = ptrs[e.pointerId]; delete ptrs[e.pointerId]; svg.classList.remove('drag');
-    if (e.type !== 'pointerup' || !p || moved > 6 || e.target.closest('.o')) return;
-    var t = performance.now();
-    if (t - lastTap < 350) { lastTap = 0; fit(); } else lastTap = t;
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('pointerleave', up);
+    // A drag that ends on an object is a pan, not a click
+    svg.addEventListener('click', function(e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+    document.addEventListener('keydown', function(e) {
+      if (e.key === '+' || e.key === '=') step(1.35); else if (e.key === '-') step(1 / 1.35); else if (e.key === '0') fit();
+    });
   }
-  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('pointerleave', up);
-  // Touch screens have no hover: the first tap on a link zooms to it and shows its name, the second opens it.
-  // A drag that ends on an object is a pan, not a click.
-  var touchy = matchMedia('(hover:none)').matches, sel = null, anim = 0;
-  function fly(k, x, y) {
-    cancelAnimationFrame(anim);
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) { s.k = k; s.x = x; s.y = y; draw(); return; }
-    var a = { k: s.k, x: s.x, y: s.y }, t0 = performance.now();
-    (function tick(t) {
-      var p = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - p, 3);
-      s.k = a.k + (k - a.k) * e; s.x = a.x + (x - a.x) * e; s.y = a.y + (y - a.y) * e; draw();
-      if (p < 1) anim = requestAnimationFrame(tick);
-    })(t0);
-  }
-  function unselect() { if (sel) sel.classList.remove('on'); sel = null; }
-  function select(el) {
-    unselect(); sel = el; el.classList.add('on');
-    var b = el.getBBox(), w = svg.clientWidth, h = svg.clientHeight,
-        k = Math.min(1.1, Math.max(.5, Math.min(w * .7 / b.width, h * .4 / b.height)));
-    fly(k, w / 2 - (b.x + b.width / 2) * k, h * .42 - (b.y + b.height / 2) * k);
-  }
-  svg.addEventListener('click', function(e) {
-    if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; return; }
-    if (!touchy || e.target.closest('.qz')) return;
-    var a = e.target.closest('a.o');
-    if (a && a !== sel) { e.preventDefault(); e.stopPropagation(); select(a); }
-    else if (!a) unselect();
-  }, true);
-  document.addEventListener('keydown', function(e) {
-    if (e.target.closest && e.target.closest('input,textarea')) return;
-    if (e.key === '+' || e.key === '=') step(1.35); else if (e.key === '-') step(1 / 1.35); else if (e.key === '0') fit();
-  });
   var lastW = svg.clientWidth;
   addEventListener('resize', function() { if (svg.clientWidth !== lastW) { lastW = svg.clientWidth; fit(); } });
   fit();
@@ -467,8 +456,8 @@
   // The ball rolls along the floor when clicked, and turns round at the ends
   var mv = document.getElementById('ballmv'), spin = document.getElementById('ballrot'), bx = 0, bd = 1, br = 0;
   act('ball', function() {
-    var nx = bx + bd * 220;
-    if (1130 + nx > 1420 || 1130 + nx < 880) { bd = -bd; nx = bx + bd * 220; }
+    var d = tall ? 100 : 220, lim = tall ? 110 : 290, nx = bx + bd * d;   // in a row the ball has less floor
+    if (nx > lim || nx < -lim) { bd = -bd; nx = bx + bd * d; }
     br += (nx - bx) / 30 * 57.3; bx = nx;
     mv.style.transform = 'translate(' + bx + 'px,0)'; spin.style.transform = 'rotate(' + br + 'deg)';
   });
