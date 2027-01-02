@@ -21,8 +21,8 @@ To view the site, run `make docker-serve` and open <http://localhost:4000>
 
 Runs `_tests/site.spec.js` with Playwright in Chrome and Firefox, at desktop and phone
 sizes. GitHub runs the same tests on every PR (`.github/workflows/test.yml`). The tests
-click fixed spots on the room picture (`WIDE` and `TALL`, in %), so update those if an
-object moves, and add a line there for a new object.
+click one spot on each object (`SPOTS`, in the room's own drawing coordinates), so update
+those if an object moves, and add a line there for a new object.
 
 ## Markdown lint
 
@@ -34,10 +34,14 @@ alt text.
 
 ## Pages and URLs
 
-The home page (`index.html`) is a standalone illustrated room; every object is a plain link
-or button placed with CSS percentages. Its pictures are in `assets/images/room/`;
-each room has a small `-blur.webp` copy for the hover effect (480 px wide, `gblur=sigma=1.8`, quality 92 in ffmpeg), so remake it if the room changes. The bicycle
-is clickable once `strava_url` is set in `_config.yml`.
+The home page (`index.html`) is a standalone pen-and-ink drawing of a room: one inline SVG,
+drawn in a fixed coordinate space that a camera (`#cam`) moves and scales, so wheel, pinch, drag
+and the round buttons zoom and pan it. Every object is an `<a class="o">` link (or a `<g class="o">`
+button for the lamp, window, pianist and ball) with a label that shows on hover. Colours come from
+the CSS variables `--paper`, `--ink` and `--s1`..`--s4`, and night mode swaps them. There are no
+pictures to keep in sync. The bicycle is drawn only once `strava_url` is set in `_config.yml`.
+The pianist starts a Web Audio loop, the ball rolls when clicked (its label links to the quiz), and
+the lamp, window and moon button switch day and night (saved as `theme` in localStorage).
 
 The section pages live in `_includes/home.html`. `writing/`, `reading/`, `listening/`,
 `repos/` and `photos/` each include it with a `tab=` value, and only that section is
