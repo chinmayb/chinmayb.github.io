@@ -87,7 +87,10 @@ test('room: starts zoomed out, the keys zoom and 0 fits, and two quick clicks on
   await page.keyboard.press('0');
   expect(await scale(page)).toBeCloseTo(start, 5);
   await page.keyboard.press('+');
-  await page.mouse.click(700, 60); await page.mouse.click(700, 60);
+  // Both clicks in one go: a slow CI machine can take longer than the double-click window between two real ones
+  await page.evaluate(() => {
+    for (let i = 0; i < 2; i++) for (const type of ['pointerdown', 'pointerup']) svg.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: 700, clientY: 60 }));
+  });
   expect(await scale(page)).toBeCloseTo(start, 5);
 });
 
