@@ -131,6 +131,10 @@ test('room: the ball rolls when clicked, and the quiz link is on its label', asy
   await expect.poll(moved).toMatch(/^translate\(220px/);
   await expect(page).toHaveURL('/');
   await expect(page.locator('a.qz')).toHaveAttribute('href', 'https://quiz.chinmaya.fyi');
+  await expect(page.locator('a.qz')).toBeVisible();
+  const quiz = page.waitForRequest('https://quiz.chinmaya.fyi/');
+  await page.locator('a.qz').click();
+  await quiz;
 });
 
 test('room: light and window switch day and night, and other pages follow', async ({ page }) => {
