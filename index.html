@@ -8,165 +8,469 @@
   <title>{{ site.author }}</title>
   <meta name="description" content="{{ site.description | strip | escape }}">
   <!-- Same theme rule as the other pages: saved choice first, then 6 AM - 7 PM is day -->
-  <script>try{var s=localStorage.getItem('theme')}catch(e){}var h=new Date().getHours();if(s==='night'||(!s&&(h<6||h>=19)))document.documentElement.className='night night-only'</script>
+  <script>try{var s=localStorage.getItem('theme')}catch(e){}var h=new Date().getHours();if(s==='night'||(!s&&(h<6||h>=19)))document.documentElement.className='night'</script>
   <style>
-    :root{--d:url({{ '/assets/images/room/wide-day.webp' | relative_url }});--n:url({{ '/assets/images/room/wide-night.webp' | relative_url }});--db:url({{ '/assets/images/room/wide-day-blur.webp' | relative_url }});--nb:url({{ '/assets/images/room/wide-night-blur.webp' | relative_url }});--name:#fff}
+    :root{--paper:#fbfaf6;--ink:#1b1a1e;--s1:#efece4;--s2:#d9d4c8;--s3:#b4aea0;--s4:#8f897c;--chip:#fff}
+    .night{--paper:#0f1320;--ink:#eadfc6;--s1:#1a2033;--s2:#27304a;--s3:#3e4868;--s4:#566189;--chip:#0f1320}
     *{box-sizing:border-box;margin:0;padding:0}
     html,body{height:100%}
-    main{position:fixed;inset:0;overflow:hidden}
-    body{font:15px/1.6 Inter,-apple-system,sans-serif;color:#17161a;background:linear-gradient(#efe3cd 0 68%,#a3533a 68%)}
+    body{font:15px/1.5 Inter,-apple-system,sans-serif;color:var(--ink);background:var(--paper);transition:background .6s}
     a,button{font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}
+    main{position:fixed;inset:0;overflow:hidden}
     header{position:fixed;z-index:2;inset:16px 28px auto;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
     header a:hover{text-decoration:underline;text-underline-offset:4px}
     header nav{display:flex;gap:8px}
     .social{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid}
     .social svg{width:16px;fill:currentColor}
-    .social:hover,.social:focus-visible{background:#17161a;border-color:#17161a;color:#fff}
-    h1{font-size:16px;font-weight:500;color:var(--name)}
+    .social:hover,.social:focus-visible{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+    h1{font-size:16px;font-weight:500}
 
-    /* The stage is the part of the picture that must stay visible; the picture itself spills past it to fill the screen */
-    .stage{position:absolute;left:50%;translate:-50%;--w:min(100vw,(100vh - 48px)*var(--r));width:var(--w);aspect-ratio:var(--r);bottom:min((100vh - 48px - var(--w)/(var(--r)))/2,var(--w)*var(--bot))}
-    .stage>*{position:absolute}
-    .img{background:var(--d) 0 0/100% 100%}
-    .dark{opacity:0;transition:opacity .9s}
-    .night .dark{opacity:1}
-    .night .dark,.seen .dark{background-image:var(--n)}
-    .night-only .day{background-image:none}
-    /* Small, already-blurred pictures, so the browser never has to blur a full-size one live */
-    .blur{background-image:var(--db);opacity:0;transition:opacity .12s;pointer-events:none}
-    .night .blur{background-image:var(--nb)}
+    /* The room is drawn in a fixed coordinate space; the camera (#cam) moves and scales it */
+    .stage{position:absolute;inset:0;touch-action:none}
+    #room{position:absolute;inset:0;width:100%;height:100%;cursor:grab;display:block}
+    #room.drag{cursor:grabbing}
+    .ink{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+    .thin{stroke-width:1.2}
+    .f0{fill:var(--paper)}.f1{fill:var(--s1)}.f2{fill:var(--s2)}.f3{fill:var(--s3)}.f4{fill:var(--s4)}.fi{fill:var(--ink);stroke:none}
+    .hat{fill:url(#hatch);stroke:none}
+    .chk{fill:url(#chk);stroke:none}
+    .shadow{fill:var(--ink);opacity:.13;stroke:none}
+    .night .shadow{opacity:.35}
+    .night #man .f1,.night #dog .f1{fill:#6a5646}
+    .night #dog .f2{fill:#4b4356}.night #dog .f3{fill:#5d4f63}
+    .night #lamp circle:first-child{fill:#ffe6b0}
+    .glow,.sky{opacity:0;transition:opacity .9s;pointer-events:none}
+    .night .glow,.night .sky{opacity:1}
 
-    .ch{overflow:visible;pointer-events:none}
-    .night .ch{filter:brightness(.72) saturate(.95) sepia(.14)}
-    .focus .blur{opacity:1;transition-duration:.3s}
+    /* Objects: a hover lifts them and shows the name; the outline never changes */
+    .o{cursor:pointer;outline:none;transition:transform .2s,filter .2s}
+    .o:hover,.o:focus-visible{transform:translateY(-5px);filter:drop-shadow(0 7px 4px rgba(0,0,0,.25))}
+    .night .o:hover,.night .o:focus-visible{filter:drop-shadow(0 7px 4px rgba(0,0,0,.7))}
+    .tag,.qz{opacity:0;transition:opacity .15s;pointer-events:none}
+    .o:hover .tag,.o:focus-visible .tag,.o:hover .qz,.o:focus-within .qz{opacity:1}
+    .o:hover .qz,.o:focus-within .qz{pointer-events:auto}
+    .tag rect,.qz rect{fill:var(--chip);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+    .tag text,.qz text{font:600 21px Inter,sans-serif;fill:var(--ink);text-anchor:middle}
+    @media(hover:none){.o:hover{transform:none;filter:none}}
+    .o.on{transform:translateY(-5px);filter:drop-shadow(0 7px 4px rgba(0,0,0,.25))}
+    .o.on .tag{opacity:1}
+    .hint{display:none}
+    @media(hover:none){.hint{display:block;position:absolute;z-index:1;left:0;right:0;top:88px;text-align:center;font-size:13px;opacity:.7;pointer-events:none;transition:opacity .5s}.hint.gone{opacity:0}}
 
-    /* Only the object's own outline (--h) takes clicks, not the box around it */
-    .door{pointer-events:none}
-    .door::after{content:"";position:absolute;inset:0;pointer-events:auto;clip-path:var(--h)}
-    .door:focus-visible{outline:3px solid #e2502f;outline-offset:4px;border-radius:4px}
-    .door span{position:absolute;z-index:1;left:50%;bottom:calc(100% + 6px);translate:-50%;padding:7px 11px 8px;border-radius:3px;background:#fff;color:#17161a;font-weight:500;line-height:1;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.18);opacity:0;transition:opacity .2s;pointer-events:none}
-    .door:hover span,.door:focus-visible span{opacity:1}
-    .bike span,.ball span,.dog span{bottom:auto;top:calc(100% + 4px)}
-    .desk span{left:22%;bottom:auto;top:55%}
-    @media(hover:none){.blur{display:none}.door span{display:none}}
-    .lamp::before{content:"";position:absolute;left:50%;top:32%;width:1000%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#ffe2adbf,#ffc8774d 13%,#ffae5517 45%,#ff9d3c00);mix-blend-mode:screen;opacity:0;transition:opacity .9s;pointer-events:none}
-    .night .lamp::before{opacity:1}
 
-    .tail{animation:wag 3.6s ease-in-out infinite}@keyframes wag{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-17deg)}}
-    .breathe{animation:breathe 4.6s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.006,1.03)}}
-    .doze{animation:doze 4.6s ease-in-out infinite}@keyframes doze{50%{transform:translateY(-1.3px)}}
-    .nod{animation:nod 3.6s ease-in-out infinite;transform-origin:-4px -278px}@keyframes nod{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3.5deg)}}
-    .arm{--a:11deg;animation:arm 1.8s ease-in-out infinite;transform-origin:16px -236px}
-    .arm.far{--a:14deg;animation-delay:-.8s;transform-origin:0 -236px}
-    @keyframes arm{0%,100%{transform:rotate(var(--a))}35%{transform:rotate(calc(var(--a) + 2.6deg))}60%{transform:rotate(calc(var(--a) - .6deg))}}
-    text{font:600 20px Inter,sans-serif;fill:#6b5236;opacity:0}
-    .night text{fill:#ffd99a}
-    .z{animation:rise 6s linear infinite}.playing .note{font-size:34px;animation:rise 4.4s ease-out infinite}
+    .tail{transform-box:fill-box;transform-origin:0% 100%;animation:wag 3.4s ease-in-out infinite}@keyframes wag{50%{transform:rotate(-14deg)}}
+    text.note{font:600 30px Inter,sans-serif;fill:var(--ink);opacity:0}
+    .playing .note{animation:rise 4.4s ease-out infinite}
     @keyframes rise{0%{opacity:0;transform:translate(0,10px)}18%{opacity:.9}65%{opacity:.6}100%{opacity:0;transform:translate(-20px,-75px)}}
-
-    .night body{color:#fff;background:linear-gradient(#5d4340 0 68%,#54240f 68%)}
-    .stage{--r:1720/745;--bot:0.0901}
-    .img{left:-5.81%;top:-24.16%;width:111.63%;height:144.97%}
-    .window{left:63.14%;top:5.22%;width:24.63%;height:44.08%;--h:polygon(0% 95%,4% 0%,98% 0%,100% 98%,95% 100%,3% 100%,0% 97%)}
-    .lamp{left:22.35%;top:14.02%;width:2.60%;height:9.12%;--h:polygon(0% 33%,1% 26%,6% 17%,14% 10%,26% 4%,39% 1%,54% 0%,69% 3%,81% 7%,94% 17%,100% 29%,94% 80%,90% 85%,83% 89%,61% 99%,53% 99%,6% 48%,3% 42%)}
-    .poster{left:49.04%;top:15.89%;width:6.74%;height:20.24%;--h:polygon(0% 0%,100% 0%,99% 100%,0% 100%)}
-    .shelf{left:27.31%;top:25.98%;width:13.31%;height:54.86%;--h:polygon(0% 1%,99% 0%,100% 97%,98% 100%,3% 100%)}
-    .bike{left:41.99%;top:54.47%;width:20.93%;height:25.85%;--h:polygon(0% 60%,2% 48%,6% 37%,30% 4%,36% 2%,68% 0%,96% 37%,100% 56%,100% 69%,98% 81%,95% 89%,89% 96%,84% 99%,20% 100%,13% 96%,7% 89%,3% 79%)}
-    .desk{left:67.15%;top:60.27%;width:18.70%;height:27.37%;--h:polygon(0% 1%,1% 0%,90% 0%,100% 9%,96% 85%,57% 100%,31% 95%,7% 85%,2% 74%)}
-    .laptop{left:77.88%;top:53.90%;width:3.85%;height:7.97%;--h:polygon(0% 84%,2% 0%,100% 3%,99% 99%,97% 100%,2% 97%,0% 95%)}
-    .tree{left:83.52%;top:43.68%;width:14.97%;height:45.81%;--h:polygon(0% 40%,47% 5%,66% 0%,69% 1%,100% 41%,65% 99%,39% 100%,37% 100%,16% 70%)}
-    .piano{left:3.57%;top:52.15%;width:19.21%;height:40.18%;--h:polygon(0% 10%,74% 0%,89% 2%,100% 31%,99% 82%,31% 100%,5% 93%)}
-    .man{left:18.02%;top:42.06%;width:11.70%;height:49.64%;--h:polygon(45% 9%,52% 2%,65% 0%,81% 2%,85% 11%,83% 23%,75% 32%,88% 46%,89% 70%,100% 73%,100% 100%,89% 100%,83% 81%,67% 82%,65% 96%,34% 99%,13% 97%,15% 92%,31% 88%,32% 71%,46% 68%,48% 57%,11% 57%,0% 52%,1% 47%,40% 43%,52% 33%,43% 23%)}
-    .dog{left:31.88%;top:85.59%;width:16.94%;height:12.27%;--h:polygon(0% 68%,9% 28%,17% 0%,28% 4%,34% 20%,56% 3%,73% 13%,83% 40%,88% 15%,96% 10%,100% 34%,97% 71%,83% 93%,9% 100%,2% 90%)}
-    .ball{left:63.91%;top:90.13%;width:3.55%;height:8.23%;--h:polygon(0% 45%,1% 38%,6% 26%,10% 20%,20% 10%,30% 4%,40% 1%,59% 1%,75% 7%,90% 20%,95% 29%,99% 39%,100% 59%,97% 70%,91% 79%,77% 93%,60% 99%,43% 99%,24% 92%,10% 80%,3% 66%,0% 55%)}
-    .c-man{left:17.92%;top:41.25%;width:11.55%;height:49.17%}
-    .c-dog{left:31.36%;top:84.05%;width:17.08%;height:13.59%}
-    @media(max-aspect-ratio:4/5){
-    :root{--d:url({{ '/assets/images/room/tall-day.webp' | relative_url }});--n:url({{ '/assets/images/room/tall-night.webp' | relative_url }});--db:url({{ '/assets/images/room/tall-day-blur.webp' | relative_url }});--nb:url({{ '/assets/images/room/tall-night-blur.webp' | relative_url }});--name:inherit}
-    header{inset:14px 16px auto}
-    .stage{--r:877/1299;--bot:0.1502}
-    .img{left:-22.17%;top:-23.02%;width:148.22%;height:133.16%}
-    .window{left:60.76%;top:1.51%;width:39.56%;height:29.59%;--h:polygon(0% 97%,5% 0%,97% 0%,100% 99%,94% 100%,5% 100%,0% 99%)}
-    .lamp{left:52.73%;top:8.71%;width:6.58%;height:6.78%;--h:polygon(0% 33%,4% 20%,15% 10%,31% 3%,47% 0%,69% 3%,86% 10%,96% 20%,100% 33%,96% 46%,75% 80%,53% 99%,50% 100%,46% 99%,23% 80%,2% 43%)}
-    .poster{left:42.49%;top:31.22%;width:10.98%;height:9.53%;--h:polygon(0% 1%,1% 0%,100% 0%,100% 100%,1% 100%)}
-    .shelf{left:5.81%;top:31.92%;width:29.53%;height:37.32%;--h:polygon(0% 3%,4% 0%,98% 0%,100% 95%,99% 100%,5% 100%)}
-    .bike{left:6.96%;top:3.08%;width:40.42%;height:14.77%;--h:polygon(0% 61%,2% 48%,5% 37%,29% 5%,35% 3%,68% 0%,96% 37%,100% 59%,100% 72%,95% 89%,89% 96%,84% 99%,21% 100%,13% 96%,8% 89%,4% 79%)}
-    .desk{left:62.79%;top:53.69%;width:35.84%;height:21.92%;--h:polygon(0% 1%,1% 0%,94% 0%,100% 14%,95% 80%,51% 100%,21% 93%,4% 80%)}
-    .laptop{left:82.27%;top:49.50%;width:10.09%;height:6.25%;--h:polygon(0% 94%,9% 0%,100% 5%,98% 84%,92% 100%)}
-    .tree{display:none}
-    .piano{left:1.37%;top:58.47%;width:39.63%;height:30.01%;--h:polygon(0% 20%,67% 0%,86% 3%,100% 30%,98% 75%,37% 100%,4% 91%)}
-    .man{left:33.30%;top:49.62%;width:31.15%;height:38.64%;--h:polygon(45% 9%,52% 2%,65% 0%,81% 2%,85% 11%,83% 23%,75% 32%,88% 46%,89% 70%,100% 73%,100% 100%,89% 100%,83% 81%,67% 82%,65% 96%,34% 99%,13% 97%,15% 92%,31% 88%,32% 71%,46% 68%,48% 57%,11% 57%,0% 52%,1% 47%,40% 43%,52% 33%,43% 23%)}
-    .dog{left:42.91%;top:85.30%;width:44.66%;height:9.47%;--h:polygon(0% 68%,9% 28%,17% 0%,28% 4%,34% 20%,56% 3%,73% 12%,83% 40%,88% 15%,96% 10%,100% 34%,97% 71%,83% 93%,9% 100%,2% 90%)}
-    .ball{left:84.34%;top:79.61%;width:8.45%;height:5.75%;--h:polygon(0% 49%,1% 41%,5% 28%,16% 13%,30% 4%,42% 1%,51% 0%,67% 3%,75% 7%,83% 13%,90% 20%,95% 29%,99% 39%,100% 56%,95% 72%,90% 81%,82% 89%,74% 94%,66% 98%,50% 100%,30% 96%,15% 85%,4% 69%,1% 59%)}
-    .c-man{left:33.03%;top:48.98%;width:30.75%;height:38.28%}
-    .c-dog{left:41.53%;top:84.12%;width:45.04%;height:10.48%}
-    body{background:linear-gradient(#efe4cd 0 68%,#995630 68%)}.night body{background:linear-gradient(#ba8358 0 68%,#7f3200 68%)}
-    .day,.dark{-webkit-mask:linear-gradient(#0000,#000 9%);mask:linear-gradient(#0000,#000 9%)}
-    .door span{pointer-events:auto;opacity:.92;font-size:13px;padding:5px 8px 6px}.window span{display:none}.lamp span{bottom:auto;top:calc(100% + 4px)}.ball span{left:auto;right:-4px;translate:0}
-    }
-    @media(min-aspect-ratio:2/1){.dog span{top:45%}.ball span{top:auto;bottom:calc(100% + 4px)}}
-    @media(max-width:359px){header{inset:14px 10px auto}h1{font-size:13px}header nav{gap:5px}}
-    @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}.arm{transform:rotate(var(--a))}.playing .note{opacity:.8}}
+    @media(max-aspect-ratio:4/5){header{inset:14px 16px auto}}
+    @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}.playing .note{opacity:.8}}
   </style>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body>
 <header>
-  <h1><a href="{{ '/about/' | relative_url }}">{{ site.author }}</a></h1>
+  <h1><a class="site-name" href="{{ '/about/' | relative_url }}">{{ site.author }}</a></h1>
   <nav aria-label="Elsewhere">
     {% include social.html %}
   </nav>
 </header>
 <main><div class="stage" id="stage">
-  <div class="img day"></div><div class="img dark"></div><div class="img blur"></div>
-  <svg class="ch c-man" viewBox="-150 -420 230 424" aria-hidden="true">
-    <g class="arm far"><image href="{{ '/assets/images/room/armb.webp' | relative_url }}" x="-150" y="-420" width="230" height="424"/></g><image href="{{ '/assets/images/room/body.webp' | relative_url }}" x="-150" y="-420" width="230" height="424"/><g class="nod"><image href="{{ '/assets/images/room/head.webp' | relative_url }}" x="-150" y="-420" width="230" height="424"/></g><g class="arm"><image href="{{ '/assets/images/room/armf.webp' | relative_url }}" x="-150" y="-420" width="230" height="424"/></g>
-    <text class="note" x="-128" y="-205">♪</text><text class="note" x="-111" y="-205" style="animation-delay:1.1s">♫</text><text class="note" x="-94" y="-205" style="animation-delay:2.2s">♪</text><text class="note" x="-77" y="-205" style="animation-delay:3.3s">♫</text>
-  </svg>
-  <svg class="ch c-dog" viewBox="-180 -120 360 124" aria-hidden="true">
-    <g transform="translate(98 -14)"><g class="tail"><image href="{{ '/assets/images/room/tail.webp' | relative_url }}" x="-24" y="-84" width="130" height="110"/></g></g><g class="breathe"><image href="{{ '/assets/images/room/dbody.webp' | relative_url }}" x="-180" y="-120" width="310" height="124"/></g><g class="doze"><image href="{{ '/assets/images/room/dhead.webp' | relative_url }}" x="-180" y="-120" width="310" height="124"/></g>
-    <text class="z" x="-150" y="-88">z</text><text class="z" x="-153" y="-88" style="animation-delay:2s">z</text><text class="z" x="-156" y="-88" style="animation-delay:4s">z</text>
-  </svg>
-  <a class="door poster" href="{{ '/photos/' | relative_url }}"><span>photos</span></a>
-  <a class="door shelf" href="{{ '/reading/' | relative_url }}"><span>reading</span></a>
-  {% if site.strava_url %}<a class="door bike" href="{{ site.strava_url }}"><span>strava</span></a>{% endif %}
-  <a class="door desk" href="{{ '/writing/' | relative_url }}"><span>writing</span></a>
-  <a class="door laptop" href="{{ '/repos/' | relative_url }}"><span>repos</span></a>
-  <a class="door tree" href="{{ '/photos/' | relative_url }}"><span>photos</span></a>
-  <a class="door piano" href="{{ '/listening/' | relative_url }}"><span>listening</span></a>
-  <button class="door man" id="man"><span>play music</span></button>
-  <a class="door dog" href="{{ '/about/' | relative_url }}"><span>about me</span></a>
-  <a class="door ball" href="https://quiz.chinmaya.fyi"><span>play</span></a>
-  <button class="door window" data-theme><span>day / night</span></button>
-  <button class="door lamp" data-theme aria-label="light, day or night"><span>light</span></button>
+<svg id="room" role="group" aria-label="The room: pick an object">
+<defs>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#1b1a1e" stroke-width="1" style="stroke:var(--ink)"/></pattern>
+  <pattern id="chk" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" fill="none" style="stroke:var(--ink)" stroke-width="1.1"/></pattern>
+  <pattern id="chk2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(14)"><path d="M0 0H7M0 0V7" fill="none" style="stroke:var(--ink)" stroke-width="1.1"/></pattern>
+  <radialGradient id="fadeg" cx="860" cy="430" r="820" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+  <radialGradient id="glowg" cx="394" cy="128" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".55"/><stop offset=".35" stop-color="#ffb866" stop-opacity=".2"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>
+  <mask id="fade" maskUnits="userSpaceOnUse" x="-600" y="-300" width="2920" height="1500"><rect x="-600" y="-300" width="2920" height="1500" fill="url(#fadeg)"/></mask>
+</defs>
+<g id="cam">
+
+<!-- room shell: left wall, floor with tiles, fading at the edges -->
+<g mask="url(#fade)">
+  <path class="ink f2" d="M-200 -140L300 20V600L-200 760Z"/>
+  <path class="hat" d="M-200 -140L300 20V600L-200 760Z" opacity=".35"/>
+  <path class="ink thin" d="M-200 700L300 585M-200 640L300 570" opacity=".0"/>
+  <path class="f1" d="M-200 760L300 600H2100V1400H-200Z"/>
+  <path class="ink" d="M300 20V600H1900"/>
+  <path class="ink thin" d="M-200 760L300 600" />
+  <!-- tiles in perspective -->
+  <g class="ink thin" opacity=".4">
+    <path d="M300 640H1900M300 690H1900M300 752H1900M300 830H1900M300 930H1900M300 1050H1900M300 1200H1900M300 1380H1900"/>
+    <path d="M430 600L-125 1400M590 600L212 1400M750 600L550 1400M910 600L887 1400M1070 600L1225 1400M1230 600L1563 1400M1390 600L1901 1400M1550 600L2238 1400M1710 600L2576 1400M270 610L-60 960"/>
+  </g>
+</g>
+
+<circle class="glow" cx="394" cy="128" r="420" fill="url(#glowg)" style="mix-blend-mode:screen"/>
+<!-- floor shadows -->
+<ellipse class="shadow" cx="1010" cy="658" rx="64" ry="10"/>
+<ellipse class="shadow" cx="1300" cy="655" rx="190" ry="12"/>
+
+<ellipse class="shadow" cx="720" cy="612" rx="150" ry="8"/><ellipse class="shadow" cx="230" cy="678" rx="230" ry="13"/><ellipse class="shadow" cx="500" cy="614" rx="90" ry="7"/>
+
+
+
+<!-- window (with depth) -->
+<g class="o" tabindex="0" role="button" id="window" aria-label="window, day or night">
+  <path class="ink f3" d="M1086 39H1510V367H1086Z"/>
+  <path class="ink f2" d="M1098 51H1498V355H1098Z"/>
+  <path class="ink f1" d="M1110 63H1486V343H1110Z"/>
+  <path class="f2" d="M1110 300C1160 264 1200 232 1260 248S1340 196 1398 186 1456 206 1486 228V343H1110Z"/>
+  <path class="hat" d="M1110 322C1180 298 1300 306 1396 288 1440 280 1466 284 1486 288V343H1110Z" opacity=".5"/>
+  <path class="ink" d="M1110 300C1160 264 1200 232 1260 248S1340 196 1398 186 1456 206 1486 228"/>
+  <g class="sky"><circle cx="1196" cy="118" r="24" fill="#eadfc6"/><circle cx="1206" cy="110" r="20" fill="#27304a"/><g fill="#eadfc6"><circle cx="1350" cy="100" r="2.5"/><circle cx="1420" cy="140" r="2"/><circle cx="1240" cy="190" r="2"/><circle cx="1456" cy="92" r="2.5"/><circle cx="1330" cy="160" r="1.8"/><circle cx="1150" cy="200" r="1.8"/></g></g>
+  <path class="ink" d="M1298 63V343M1110 343H1486"/>
+  <path class="ink thin" d="M1086 367H1524L1510 382H1072Z"/><path class="f3" d="M1072 382H1524L1510 367H1086Z" opacity=".0"/>
+  <g class="tag"><rect x="1110" y="398" width="132" height="38"/><text x="1176" y="425">day / night</text></g>
+</g>
+
+<!-- lamp -->
+<g class="o" tabindex="0" role="button" id="lamp" aria-label="light, day or night">
+  <circle class="ink thin f0" cx="394" cy="126" r="22" style="stroke-width:2.6"/>
+  <path class="ink thin" d="M380 116C383 111 388 108 393 108" style="stroke-width:1.6"/>
+  <path class="ink" d="M394 148V166M380 166H408" style="stroke-width:2.6"/>
+  <g class="tag"><rect x="354" y="184" width="80" height="38"/><text x="394" y="211">light</text></g>
+</g>
+
+
+
+<!-- poster: galloping horse with a donkey on its back -->
+<a class="o" id="poster" href="{{ '/photos/' | relative_url }}" aria-label="photos">
+  <g transform="translate(880 138)">
+    <path class="shadow" d="M2 118H172L182 128H12Z" style="opacity:.18"/>
+    <rect class="ink f0" x="0" y="0" width="170" height="114" style="stroke-width:2.4"/>
+    <g class="art" transform="translate(6 6) scale(.53)">
+    <rect width="300" height="200" style="fill:var(--paper)"/>
+    <g stroke-linecap="round" fill="none" opacity=".85">
+      <path d="M22 40L62 72M30 30L66 58M40 48L70 82" style="stroke:var(--s3)" stroke-width="7"/>
+      <path d="M48 50L66 66" style="stroke:var(--s4)" stroke-width="5"/>
+      <path d="M212 12L254 60M222 8L262 48" style="stroke:var(--ink)" stroke-width="7"/>
+      <path d="M228 14L250 40" style="stroke:var(--s3)" stroke-width="4"/>
+      <path d="M20 120L62 160M30 112L70 152M12 140L40 172" style="stroke:var(--ink)" stroke-width="5"/>
+      <path d="M26 126L56 156" style="stroke:var(--s1)" stroke-width="4"/>
+      <path d="M232 100L280 160M244 96L290 148M222 112L262 170" style="stroke:var(--s3)" stroke-width="6"/>
+      <path d="M236 108L272 150" style="stroke:var(--ink)" stroke-width="3"/>
+      <path d="M150 150L182 182M138 156L170 190M160 144L190 172" style="stroke:var(--s3)" stroke-width="5"/>
+      <path d="M148 152L176 184" style="stroke:var(--s1)" stroke-width="3"/>
+      <path d="M5 176L26 196" style="stroke:var(--s3)" stroke-width="6"/>
+    </g>
+    <!-- tail -->
+    <path d="M226 92C248 80 276 74 286 52C296 42 294 72 286 92C278 108 256 112 236 108Z" stroke-width="2.4" stroke-linejoin="round" style="fill:var(--s4);stroke:var(--ink)"/>
+    <path d="M230 88C252 72 282 64 288 40" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M240 104C256 104 270 98 278 88" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <!-- far legs (behind) -->
+    <path d="M108 112 L80 134 L88 152 L98 160" fill="none" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 112 L80 134 L88 152 L98 160" fill="none" style="stroke:var(--s1)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M206 126 L186 160 L192 184" fill="none" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M206 126 L186 160 L192 184" fill="none" style="stroke:var(--s1)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- neck + head -->
+    <path d="M64 60C82 66 98 74 114 86L104 112C90 98 76 94 60 88Z" stroke-width="2.2" stroke-linejoin="round" style="fill:var(--s1);stroke:var(--ink)"/>
+    <path d="M70 60C86 62 102 72 112 86" fill="none" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M30 78C28 68 40 60 56 58L74 60C68 72 60 86 46 90C36 90 30 86 30 78Z" stroke-width="2.4" stroke-linejoin="round" style="fill:var(--s1);stroke:var(--ink)"/>
+    <path d="M30 78C32 86 40 90 46 88L48 80Z" stroke-width="1.6" style="fill:var(--s3);stroke:var(--ink)"/>
+    <circle cx="46" cy="70" r="2.2" style="fill:var(--ink)"/>
+    <path d="M68 58L74 48L80 58Z" stroke-width="1.8" stroke-linejoin="round" style="fill:var(--s1);stroke:var(--ink)"/>
+    <!-- body -->
+    <path d="M108 84C132 76 172 82 202 78C224 76 236 92 234 110C232 128 216 134 200 132C172 130 150 128 126 120C112 114 104 104 108 84Z" stroke-width="2.6" stroke-linejoin="round" style="fill:var(--s1);stroke:var(--ink)"/>
+    <path d="M118 92C140 88 160 96 176 108M190 96C206 100 222 112 226 124" fill="none" style="stroke:var(--ink)" stroke-width="2" opacity=".55"/>
+    <path d="M200 88C214 88 228 96 230 112C222 106 210 98 200 88Z" style="fill:var(--ink)" opacity=".8"/>
+    <path d="M118 96C132 90 150 94 168 100" fill="none" style="stroke:var(--paper)" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <!-- near legs -->
+    <path d="M110 106 L78 128 L46 150 L28 172" fill="none" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 106 L78 128 L46 150 L28 172" fill="none" style="stroke:var(--s1)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 172L34 178L26 186L18 180Z" stroke-width="2" style="fill:var(--ink);stroke:var(--ink)"/>
+    <path d="M196 122 L170 160 L150 186" fill="none" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 122 L170 160 L150 186" fill="none" style="stroke:var(--s1)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M144 184L158 188L152 196L142 192Z" style="fill:var(--ink)"/>
+    <path d="M214 118 L232 138 L226 160" fill="none" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M214 118 L232 138 L226 160" fill="none" style="stroke:var(--s1)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M222 158L234 162L228 170L220 166Z" style="fill:var(--ink)"/>
+    <!-- donkey -->
+    <path d="M94 44C108 36 142 38 160 44C170 48 172 58 166 64L164 76L156 76L156 66C138 66 120 62 108 60L104 76L96 76L98 60C90 56 88 50 94 44Z" stroke-width="2.2" stroke-linejoin="round" style="fill:var(--s3);stroke:var(--ink)"/>
+    <path d="M100 48C116 44 140 48 156 52" fill="none" style="stroke:var(--paper)" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <path d="M94 46C90 34 88 24 90 14" fill="none" style="stroke:var(--ink)" stroke-width="2.4"/>
+    <path d="M72 18C70 10 88 6 99 12C101 20 97 30 87 32C77 32 72 26 72 18Z" stroke-width="2.2" stroke-linejoin="round" style="fill:var(--s3);stroke:var(--ink)"/>
+    <path d="M73 20L96 24" style="stroke:var(--ink)" stroke-width="1.6"/>
+    <path d="M75 22H94V29H75Z" stroke-width="1.4" style="fill:var(--paper);stroke:var(--ink)"/><path d="M79 22V29M83 22V29M87 22V29M91 22V29" style="stroke:var(--ink)" stroke-width="1"/>
+    <rect x="82" y="24" width="4" height="4" style="fill:var(--ink)"/>
+    <path d="M76 12L60 4L78 7Z" stroke-width="1.8" stroke-linejoin="round" style="fill:var(--paper);stroke:var(--ink)"/>
+    <path d="M96 9L110 0L104 13Z" stroke-width="1.8" stroke-linejoin="round" style="fill:var(--paper);stroke:var(--ink)"/>
+    <circle cx="90" cy="16" r="1.8" style="fill:var(--ink)"/>
+    <path d="M164 46C174 44 176 56 170 62" fill="none" style="stroke:var(--s4)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M98 76L99 82M106 76L108 82M156 76L156 82M164 76L166 82" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M150 72L152 80M160 72L162 80" style="stroke:var(--s3)" stroke-width="3" stroke-linecap="round" opacity="0"/>
+</g>
+    <rect class="ink thin" x="6" y="6" width="159" height="106" style="stroke-width:1"/>
+    <g class="tag"><rect x="52" y="138" width="66" height="38"/><text x="85" y="165">photos</text></g>
+  </g>
+</a>
+
+<!-- shelf (front + right side + top) -->
+<a class="o" id="shelf" href="{{ '/reading/' | relative_url }}" aria-label="reading"><g transform="translate(140 0)">
+  <path class="ink f3" d="M699 194L722 178V586L699 603Z"/>
+  <path class="ink f1" d="M470 194L493 178H722L699 194Z"/>
+  <rect class="ink f1" x="470" y="194" width="229" height="409"/>
+  <rect class="ink thin f2" x="478" y="202" width="213" height="394"/>
+  <path class="ink" d="M478 290H691M478 385H691M478 480H691M478 545H691"/>
+  <g><rect class="ink thin f4" x="486" y="221" width="12" height="69"/><path class="hat" d="M487 222H497 V289 H487 Z" opacity=".5"/><rect class="ink thin f4" x="499" y="222" width="12" height="68"/><rect class="ink thin f1" x="511" y="223" width="13" height="67"/><rect class="ink thin f4" x="524" y="224" width="9" height="66"/><path class="ink thin" d="M525 231H532"/><rect class="ink thin f2" x="534" y="218" width="15" height="72"/><rect class="ink thin f1" x="550" y="218" width="12" height="72"/><rect class="ink thin f4" x="562" y="238" width="13" height="52"/><rect class="ink thin f3" x="575" y="232" width="9" height="58"/><rect class="ink thin f3" x="585" y="224" width="11" height="66"/><path class="hat" d="M586 225H595 V289 H586 Z" opacity=".5"/><rect class="ink thin f4" x="597" y="218" width="10" height="72"/><rect class="ink thin f1" x="608" y="224" width="9" height="66"/><path class="ink thin" d="M609 231H616"/><rect class="ink thin f4" x="618" y="216" width="9" height="74"/><path class="ink thin" d="M619 223H626"/><rect class="ink thin f2" x="627" y="229" width="13" height="61"/><path class="ink thin" d="M628 236H639"/><rect class="ink thin f4" x="640" y="235" width="12" height="55"/><path class="ink thin" d="M641 242H651"/><rect class="ink thin f2" x="652" y="217" width="9" height="73"/><path class="ink thin" d="M653 224H660"/><rect class="ink thin f1" x="661" y="226" width="12" height="64"/><path class="ink thin" d="M662 233H672"/><rect class="ink thin f3" x="486" y="308" width="13" height="77"/><rect class="ink thin f4" x="500" y="326" width="11" height="59"/><path class="ink thin" d="M501 333H510"/><rect class="ink thin f3" x="512" y="324" width="9" height="61"/><rect class="ink thin f4" x="521" y="314" width="9" height="71"/><rect class="ink thin f2" x="531" y="322" width="13" height="63"/><rect class="ink thin f1" x="545" y="315" width="10" height="70"/><path class="ink thin" d="M546 322H554"/><rect class="ink thin f2" x="556" y="322" width="12" height="63"/><path class="ink thin" d="M557 329H567"/><rect class="ink thin f3" x="569" y="328" width="11" height="57"/><path class="ink thin" d="M570 335H579"/><rect class="ink thin f2" x="581" y="310" width="15" height="75"/><path class="ink thin" d="M582 317H595"/><rect class="ink thin f4" x="596" y="314" width="10" height="71"/><path class="ink thin" d="M597 321H605"/><rect class="ink thin f4" x="607" y="302" width="11" height="83"/><path class="ink thin" d="M608 309H617"/><rect class="ink thin f3" x="618" y="322" width="9" height="63"/><rect class="ink thin f4" x="627" y="317" width="13" height="68"/><rect class="ink thin f4" x="640" y="313" width="13" height="72"/><rect class="ink thin f3" x="654" y="308" width="10" height="77"/><path class="ink thin" d="M655 315H663"/><rect class="ink thin f1" x="664" y="321" width="13" height="64"/><path class="ink thin" d="M665 328H676"/><rect class="ink thin f3" x="486" y="406" width="15" height="74"/><rect class="ink thin f2" x="502" y="404" width="12" height="76"/><path class="ink thin" d="M503 411H513"/><rect class="ink thin f3" x="514" y="422" width="9" height="58"/><path class="hat" d="M515 423H522 V479 H515 Z" opacity=".5"/><rect class="ink thin f2" x="523" y="401" width="15" height="79"/><path class="ink thin" d="M524 408H537"/><rect class="ink thin f3" x="539" y="414" width="12" height="66"/><path class="ink thin" d="M540 421H550"/><rect class="ink thin f3" x="552" y="419" width="9" height="61"/><rect class="ink thin f2" x="562" y="404" width="13" height="76"/><path class="ink thin" d="M563 411H574"/><rect class="ink thin f2" x="575" y="423" width="15" height="57"/><path class="ink thin" d="M576 430H589"/><rect class="ink thin f2" x="591" y="422" width="10" height="58"/><path class="ink thin" d="M592 429H600"/><rect class="ink thin f3" x="602" y="405" width="13" height="75"/><path class="ink thin" d="M603 412H614"/><rect class="ink thin f1" x="615" y="413" width="12" height="67"/><rect class="ink thin f3" x="628" y="419" width="13" height="61"/><path class="ink thin" d="M629 426H640"/><rect class="ink thin f1" x="641" y="412" width="12" height="68"/><path class="ink thin" d="M642 419H652"/><rect class="ink thin f1" x="653" y="404" width="9" height="76"/><path class="ink thin" d="M654 411H661"/><rect class="ink thin f4" x="662" y="414" width="15" height="66"/><path class="ink thin" d="M663 421H676"/><rect class="ink thin f3" x="486" y="499" width="9" height="46"/><path class="ink thin" d="M487 506H494"/><rect class="ink thin f1" x="495" y="495" width="15" height="50"/><path class="ink thin" d="M496 502H509"/><rect class="ink thin f1" x="511" y="505" width="11" height="40"/><rect class="ink thin f2" x="522" y="494" width="12" height="51"/><path class="hat" d="M523 495H533 V544 H523 Z" opacity=".5"/><rect class="ink thin f1" x="535" y="497" width="9" height="48"/><path class="ink thin" d="M536 504H543"/><rect class="ink thin f2" x="545" y="497" width="9" height="48"/><path class="ink thin" d="M546 504H553"/><rect class="ink thin f2" x="555" y="502" width="9" height="43"/><rect class="ink thin f3" x="565" y="495" width="15" height="50"/><rect class="ink thin f3" x="581" y="505" width="13" height="40"/><rect class="ink thin f2" x="594" y="497" width="11" height="48"/><rect class="ink thin f2" x="605" y="505" width="15" height="40"/><rect class="ink thin f2" x="621" y="502" width="12" height="43"/><path class="ink thin" d="M622 509H632"/><rect class="ink thin f3" x="633" y="497" width="15" height="48"/><rect class="ink thin f2" x="649" y="492" width="15" height="53"/><rect class="ink thin f1" x="664" y="500" width="11" height="45"/><path class="ink thin" d="M665 507H674"/><rect class="ink thin f3" x="486" y="563" width="12" height="33"/><path class="ink thin" d="M487 570H497"/><rect class="ink thin f3" x="499" y="563" width="11" height="33"/><path class="ink thin" d="M500 570H509"/><rect class="ink thin f4" x="511" y="565" width="9" height="31"/><path class="hat" d="M512 566H519 V595 H512 Z" opacity=".5"/><rect class="ink thin f4" x="520" y="559" width="12" height="37"/><path class="hat" d="M521 560H531 V595 H521 Z" opacity=".5"/><rect class="ink thin f2" x="533" y="558" width="12" height="38"/><rect class="ink thin f4" x="546" y="559" width="13" height="37"/><path class="ink thin" d="M547 566H558"/><rect class="ink thin f2" x="559" y="557" width="11" height="39"/><rect class="ink thin f4" x="571" y="561" width="13" height="35"/><rect class="ink thin f2" x="585" y="564" width="9" height="32"/><rect class="ink thin f4" x="594" y="563" width="11" height="33"/><path class="ink thin" d="M595 570H604"/><rect class="ink thin f2" x="605" y="565" width="15" height="31"/><path class="ink thin" d="M606 572H619"/><rect class="ink thin f2" x="621" y="561" width="15" height="35"/><rect class="ink thin f3" x="636" y="562" width="12" height="34"/><rect class="ink thin f3" x="649" y="566" width="13" height="30"/><path class="ink thin" d="M650 573H661"/><rect class="ink thin f3" x="663" y="558" width="13" height="38"/></g>
+  </g><g class="tag"><rect x="696" y="132" width="86" height="38"/><text x="739" y="159">reading</text></g>
+</a>
+
+<!-- bike -->
+{% if site.strava_url %}<a class="o" id="bike" href="{{ site.strava_url }}" aria-label="strava"><g transform="translate(46 0)">
+  <circle class="ink" cx="810" cy="511" r="88"/><circle class="ink thin" cx="810" cy="511" r="78"/>
+  <circle class="ink" cx="994" cy="511" r="88"/><circle class="ink thin" cx="994" cy="511" r="78"/>
+  <path class="ink thin" d="M810 511L850 440M810 511L770 440M810 511L880 540M994 511L960 440M994 511L1030 440M994 511L930 545M810 511L810 423M810 511L810 599M810 511L722 511M810 511L898 511M994 511L994 423M994 511L994 599M994 511L906 511M994 511L1082 511"/>
+  <path class="ink" d="M810 511L880 420H962L994 511M810 511L905 511L962 420M880 420L905 511M868 406H900M950 406H990L962 420"/>
+  <path class="fi" d="M860 402H908L904 414H864Z"/>
+  </g><g class="tag"><rect x="906" y="622" width="86" height="38"/><text x="949" y="649">strava</text></g>
+</a>{% endif %}
+
+<!-- desk (top surface + front + legs) -->
+<a class="o" id="desk" href="{{ '/writing/' | relative_url }}" aria-label="writing">
+  <path class="ink thin" d="M1190 482V632M1480 482V632"/>
+  <path class="ink f1" d="M1155 465L1185 446H1500L1470 465Z"/>
+  <path class="ink f2" d="M1155 465H1470V480H1155Z"/><path class="ink f3" d="M1470 465L1500 446V461L1470 480Z"/>
+  <path class="ink" d="M1170 480V648M1455 480V648"/>
+  <path class="ink thin f0" d="M1186 486H1274V522H1186Z"/><path class="fi" d="M1226 500h8v4h-8z"/>
+  <!-- writing pad + fountain pen -->
+  <path class="shadow" d="M1196 466L1262 466L1280 452L1214 452Z" style="opacity:.08"/>
+  <path class="ink f0" d="M1198 462L1262 462L1278 449L1214 449Z"/>
+  <path class="ink thin" d="M1205 457L1257 457M1212 453.5L1263 453.5M1201 460.5L1258 460.5" opacity=".0"/>
+  <path class="ink thin" d="M1212 458L1258 458M1218 454.6L1265 454.6M1206 461.2L1254 461.2" opacity=".4"/>
+  <path class="ink f1" d="M1214 449L1278 449L1280 446L1216 446Z"/>
+  <g transform="translate(1238 457) rotate(-14)">
+    <path class="ink f0" d="M-2 0L-12 -1.6L-12 1.6Z" style="stroke-width:1.2"/>
+    <path class="ink f0" d="M-2 -2.6H8V2.6H-2Z" style="stroke-width:1.2"/>
+    <rect class="ink" x="8" y="-3" width="34" height="6" rx="3" style="fill:var(--s4);stroke-width:1"/>
+    <path class="ink" d="M26 -3.6H38" style="stroke:var(--paper);stroke-width:1"/>
+    <path class="ink" d="M26 -4.4H40" style="stroke-width:1.2"/>
+  </g>
+
+  <path class="ink f0" d="M1250 560H1310V600M1255 560V650M1310 600V650M1250 560V520H1300V560"/>
+  <path class="ink f3" d="M1250 560H1310V578H1250Z"/>
+  <g class="tag"><rect x="1222" y="672" width="86" height="38"/><text x="1265" y="699">writing</text></g>
+</a>
+<a class="o" id="laptop" href="{{ '/repos/' | relative_url }}" aria-label="repos">
+  <path class="ink f2" d="M1344 452V392H1410V452Z"/><rect class="ink thin f0" x="1352" y="400" width="50" height="36"/>
+  <path class="ink f1" d="M1334 452H1422L1432 462H1322Z"/>
+  <path class="ink thin" d="M1360 414H1378M1360 422H1390"/>
+  <g class="tag"><rect x="1338" y="346" width="78" height="38"/><text x="1377" y="373">repos</text></g>
+</a>
+
+<!-- plant -->
+<a class="o" id="tree" href="{{ '/photos/' | relative_url }}" aria-label="photos">
+  <g transform="translate(1010 604) scale(.72)">
+    <path class="ink" d="M0 0Q-14 -112 -95 -140"/><path class="ink" d="M0 0Q-6 -184 -40 -230"/><path class="ink" d="M0 0Q4 -216 28 -270"/><path class="ink" d="M0 0Q13 -172 88 -215"/><path class="ink" d="M0 0Q18 -96 120 -120"/><path class="ink" d="M0 0Q-19 -48 -125 -60"/><path class="ink" d="M0 0Q0 -120 0 -150"/><g transform="translate(-95 -140) rotate(-34.2)"><path class="ink f2" d="M0 0C-22.0 -18.6 -15.4 -49.6 0 -62.0C22.0 -49.6 15.4 -18.6 0 0Z"/><path class="hat" d="M0 0C22.0 -18.6 15.4 -49.6 0 -62.0C0 -49.6 0 -18.6 0 0Z" opacity=".45"/><path class="ink thin" d="M0 0V-57.0M0 -18.6L-13.1 -26.0M0 -18.6L13.1 -26.0M0 -31.0L-11.5 -38.4M0 -31.0L11.5 -38.4M0 -43.4L-10.0 -50.8M0 -43.4L10.0 -50.8"/></g><g transform="translate(-40 -230) rotate(-9.9)"><path class="ink f2" d="M0 0C-25.3 -21.4 -17.7 -57.0 0 -71.3C25.3 -57.0 17.7 -21.4 0 0Z"/><path class="hat" d="M0 0C25.3 -21.4 17.7 -57.0 0 -71.3C0 -57.0 0 -21.4 0 0Z" opacity=".45"/><path class="ink thin" d="M0 0V-65.6M0 -21.4L-15.1 -29.9M0 -21.4L15.1 -29.9M0 -35.6L-13.3 -44.2M0 -35.6L13.3 -44.2M0 -49.9L-11.5 -58.5M0 -49.9L11.5 -58.5"/></g><g transform="translate(28 -270) rotate(5.9)"><path class="ink f2" d="M0 0C-27.5 -23.2 -19.2 -62.0 0 -77.5C27.5 -62.0 19.2 -23.2 0 0Z"/><path class="hat" d="M0 0C27.5 -23.2 19.2 -62.0 0 -77.5C0 -62.0 0 -23.2 0 0Z" opacity=".45"/><path class="ink thin" d="M0 0V-71.3M0 -23.2L-16.4 -32.5M0 -23.2L16.4 -32.5M0 -38.8L-14.4 -48.0M0 -38.8L14.4 -48.0M0 -54.2L-12.5 -63.5M0 -54.2L12.5 -63.5"/></g><g transform="translate(88 -215) rotate(22.3)"><path class="ink f2" d="M0 0C-24.2 -20.5 -16.9 -54.6 0 -68.2C24.2 -54.6 16.9 -20.5 0 0Z"/><path class="hat" d="M0 0C24.2 -20.5 16.9 -54.6 0 -68.2C0 -54.6 0 -20.5 0 0Z" opacity=".45"/><path class="ink thin" d="M0 0V-62.7M0 -20.5L-14.4 -28.6M0 -20.5L14.4 -28.6M0 -34.1L-12.7 -42.3M0 -34.1L12.7 -42.3M0 -47.7L-11.0 -55.9M0 -47.7L11.0 -55.9"/></g><g transform="translate(120 -120) rotate(45.0)"><path class="ink f2" d="M0 0C-22.0 -18.6 -15.4 -49.6 0 -62.0C22.0 -49.6 15.4 -18.6 0 0Z"/><path class="hat" d="M0 0C22.0 -18.6 15.4 -49.6 0 -62.0C0 -49.6 0 -18.6 0 0Z" opacity=".45"/><path class="ink thin" d="M0 0V-57.0M0 -18.6L-13.1 -26.0M0 -18.6L13.1 -26.0M0 -31.0L-11.5 -38.4M0 -31.0L11.5 -38.4M0 -43.4L-10.0 -50.8M0 -43.4L10.0 -50.8"/></g><g transform="translate(-125 -60) rotate(-64.4)"><path class="ink f2" d="M0 0C-18.7 -15.8 -13.1 -42.2 0 -52.7C18.7 -42.2 13.1 -15.8 0 0Z"/><path class="hat" d="M0 0C18.7 -15.8 13.1 -42.2 0 -52.7C0 -42.2 0 -15.8 0 0Z" opacity=".45"/><path class="ink thin" d="M0 0V-48.5M0 -15.8L-11.1 -22.1M0 -15.8L11.1 -22.1M0 -26.3L-9.8 -32.7M0 -26.3L9.8 -32.7M0 -36.9L-8.5 -43.2M0 -36.9L8.5 -43.2"/></g><g transform="translate(0 -150) rotate(0.0)"><path class="ink f2" d="M0 0C-19.8 -16.7 -13.9 -44.6 0 -55.8C19.8 -44.6 13.9 -16.7 0 0Z"/><path class="hat" d="M0 0C19.8 -16.7 13.9 -44.6 0 -55.8C0 -44.6 0 -16.7 0 0Z" opacity=".45"/><path class="ink thin" d="M0 0V-51.3M0 -16.7L-11.8 -23.4M0 -16.7L11.8 -23.4M0 -27.9L-10.4 -34.6M0 -27.9L10.4 -34.6M0 -39.1L-9.0 -45.8M0 -39.1L9.0 -45.8"/></g>
+    <path class="ink f1" d="M-46 0H46L36 58C34 66 -34 66 -36 58Z"/>
+    <path class="hat" d="M14 2H46L36 58C32 64 18 66 14 66Z" opacity=".5"/>
+    <path class="ink f2" d="M-52 -8H52V6H-52Z"/>
+    <ellipse class="ink f2" cx="0" cy="-8" rx="52" ry="8"/>
+  </g>
+  <g class="tag"><rect x="972" y="678" width="86" height="38"/><text x="1015" y="705">photos</text></g>
+</a>
+
+<!-- piano: grand, open lid, curly legs -->
+<a class="o" id="piano" href="{{ '/listening/' | relative_url }}" aria-label="listening">
+  <g transform="translate(-6 306) scale(1.25)">
+    <path class="ink f1" d="M35 172L39 268C39 276 33 280 33 288H55 C55 280 49 276 49 268L53 172Z"/><path class="hat" d="M45 176L49 268C49 276 55 280 55 288H55 C55 280 49 276 49 268L45 176Z" opacity=".45"/><circle class="ink thin f3" cx="44" cy="292" r="4.5"/><path class="ink f1" d="M223 172L227 268C227 276 221 280 221 288H243 C243 280 237 276 237 268L241 172Z"/><path class="hat" d="M233 176L237 268C237 276 243 280 243 288H243 C243 280 237 276 237 268L233 176Z" opacity=".45"/><circle class="ink thin f3" cx="232" cy="292" r="4.5"/><path class="ink f1" d="M313 146L317 268C317 276 311 280 311 288H333 C333 280 327 276 327 268L331 146Z"/><path class="hat" d="M323 150L327 268C327 276 333 280 333 288H333 C333 280 327 276 327 268L323 150Z" opacity=".45"/><circle class="ink thin f3" cx="322" cy="292" r="4.5"/>
+    <path class="ink f1" d="M214 192V242C214 260 240 260 240 242V192"/><path class="ink thin" d="M222 200V250M232 200V250"/>
+    <rect class="ink f3" x="212" y="290" width="30" height="10"/><path class="ink thin" d="M222 290V300M232 290V300"/>
+    <!-- open lid + prop -->
+    <path class="ink f0" d="M38 102C14 64 66 30 140 14C210 -2 270 -24 318 -36L292 80Z"/>
+    <path class="hat" d="M38 102C14 64 66 30 140 14C120 40 100 80 120 100Z" opacity=".35"/>
+    <path class="ink" d="M200 114L306 -22"/>
+    <!-- case: top rim, long side, key bed -->
+    <path class="ink f1" d="M14 110C14 96 60 88 130 84L300 76L340 104L250 128C170 136 60 132 14 110Z"/>
+    <path class="ink f2" d="M14 110C60 132 170 136 250 128V186C170 184 60 174 14 152Z"/>
+    <path class="hat" d="M14 140C60 162 170 168 250 166V186C170 184 60 174 14 152Z" opacity=".5"/>
+    <path class="ink f0" d="M250 130L340 124L352 146L262 152Z"/>
+    <path class="ink thin" d="M262.0 152.0L250.0 130.0M268.4 151.6L256.4 129.6M274.9 151.1L262.9 129.1M281.3 150.7L269.3 128.7M287.7 150.3L275.7 128.3M294.1 149.9L282.1 127.9M300.6 149.4L288.6 127.4M307.0 149.0L295.0 127.0M313.4 148.6L301.4 126.6M319.9 148.1L307.9 126.1M326.3 147.7L314.3 125.7M332.7 147.3L320.7 125.3M339.1 146.9L327.1 124.9M345.6 146.4L333.6 124.4M352.0 146.0L340.0 124.0"/>
+    <path class="fi" d="M268.7 142.9L271.9 142.6L264.4 128.9L261.2 129.2ZM281.5 142.0L284.7 141.7L277.3 128.1L274.1 128.4ZM288.0 141.6L291.2 141.3L283.7 127.7L280.5 128.0ZM294.4 141.2L297.6 140.9L290.2 127.2L287.0 127.5ZM313.7 139.9L316.9 139.6L309.4 125.9L306.2 126.2ZM326.5 139.0L329.7 138.7L322.3 125.1L319.1 125.4ZM333.0 138.6L336.2 138.3L328.7 124.7L325.5 125.0ZM339.4 138.2L342.6 137.9L335.2 124.2L332.0 124.5Z"/>
+    <path class="ink f2" d="M262 152L352 146V160L268 166Z"/>
+    <path class="ink f0" d="M262 100L302 82L306 96L266 114Z"/>
+    <path class="ink thin" d="M250 128V186"/>
+  </g>
+  <g class="tag"><rect x="148" y="346" width="110" height="38"/><text x="203" y="373">listening</text></g>
+</a>
+
+<g class="notes" aria-hidden="true"><text class="note" x="300" y="330">♪</text><text class="note" x="330" y="316" style="animation-delay:1.1s">♫</text><text class="note" x="360" y="330" style="animation-delay:2.2s">♪</text><text class="note" x="390" y="316" style="animation-delay:3.3s">♫</text></g>
+<!-- rug -->
+<ellipse class="ink f1" cx="712" cy="684" rx="270" ry="46"/>
+<ellipse class="ink thin" cx="712" cy="684" rx="230" ry="33"/>
+<path class="hat" d="M470 690C560 722 860 728 950 690C930 716 860 736 712 738C560 738 490 714 470 690Z" opacity=".35"/>
+
+<!-- dog -->
+<a class="o" id="dog" href="{{ '/about/' | relative_url }}" aria-label="about me">
+  <path class="ink f2" d="M612 690C606 664 630 642 676 638C734 634 792 646 806 672C812 686 802 696 784 698H630C618 698 613 696 612 690Z"/>
+  <path class="f3" d="M690 641C716 636 750 640 764 654C744 664 706 664 690 650Z"/>
+  <path class="hat" d="M630 698C700 704 770 704 800 690C802 684 800 678 798 674C770 690 690 692 630 698Z" opacity=".55"/>
+  <path class="ink thin" d="M762 652C782 658 788 678 780 696"/>
+  <path class="ink f1" d="M560 694C560 686 572 684 600 686C612 686 616 692 612 698H566C561 698 560 696 560 694Z"/>
+  <path class="ink thin" d="M574 690V697M586 688V697"/>
+  <path class="ink f1" d="M578 688C566 682 566 664 578 656C592 648 610 652 616 666C620 678 614 688 604 692C596 694 586 694 578 688Z"/>
+  <path class="ink f1" d="M570 674C562 672 556 676 558 681C562 686 572 686 578 683"/>
+  <circle class="fi" cx="560" cy="677" r="3.6"/>
+  <path class="ink f3" d="M598 654C616 650 628 666 622 686C612 692 602 682 600 670Z"/>
+  <path class="ink thin" d="M582 670C586 673 590 673 593 670"/>
+  <path class="ink thin" d="M590 664C593 662 597 662 600 664"/>
+  <g class="tail"><path class="ink f2" d="M804 678C824 678 834 664 826 650C822 644 814 646 816 652"/></g>
+  <text x="640" y="618" font-size="22" font-weight="600" fill="currentColor" opacity=".6" font-family="Inter,sans-serif">z</text><text x="658" y="602" font-size="17" font-weight="600" fill="currentColor" opacity=".45" font-family="Inter,sans-serif">z</text>
+  <g class="tag"><rect x="650" y="716" width="110" height="38"/><text x="705" y="743">about me</text></g>
+</a>
+
+<!-- ball: click to roll it along the floor -->
+<g class="o" tabindex="0" role="button" id="ball" aria-label="roll the ball">
+  <g id="ballmv" style="transition:transform 1.1s cubic-bezier(.25,.7,.3,1)">
+    <ellipse class="shadow" cx="1142" cy="744" rx="30" ry="6"/>
+    <g id="ballrot" style="transform-box:fill-box;transform-origin:center;transition:transform 1.1s cubic-bezier(.25,.7,.3,1)">
+      <circle class="ink f0" cx="1130" cy="712" r="30"/>
+      <path class="hat" d="M1136 682A30 30 0 0 1 1136 742A16 30 0 0 0 1136 682Z" opacity=".55"/>
+      <path class="ink thin" d="M1100 712H1160M1130 682C1115 700 1115 724 1130 742M1130 682C1145 700 1145 724 1130 742"/>
+    </g>
+    <g class="tag"><rect x="1092" y="760" width="76" height="38"/><text x="1130" y="787">roll me</text></g>
+    <a class="qz" href="https://quiz.chinmaya.fyi"><rect x="1074" y="806" width="112" height="38"/><text x="1130" y="833">play quiz</text></a>
+  </g>
+</g>
+
+<!-- man: younger, short hair, glasses, checked jacket, trousers -->
+<g class="o" tabindex="0" role="button" id="man" aria-label="play music">
+  <g transform="translate(408 266) scale(1.08)">
+    <path class="ink f2" d="M88 224H150V234H88Z"/><path class="ink" d="M96 234L90 316M142 234L148 316"/>
+    <!-- far leg -->
+    <path class="ink f3" d="M66 230L64 294H88L90 238Z"/>
+    <path class="fi" d="M60 292H96C98 303 94 310 84 310H58C52 306 54 294 60 292Z"/>
+    <!-- near leg: thigh to the keys, shin down -->
+    <path class="ink f3" d="M106 190C86 188 54 192 30 202C24 206 24 216 30 222L32 294H56L58 240C82 236 102 236 122 228Z"/>
+    <path class="hat" d="M34 250L32 294H56L58 240Z" opacity=".5"/>
+    <path class="ink thin" d="M30 212L34 290M60 196C72 204 88 210 104 212"/>
+    <path class="fi" d="M22 292H62C64 304 60 314 48 314H20C14 308 18 294 22 292Z"/>
+    <!-- jacket -->
+    <path class="ink f0" d="M90 102C82 130 80 176 82 214L144 216C148 176 142 132 126 104C116 98 100 96 90 102Z"/>
+    <path class="chk" d="M90 102C82 130 80 176 82 214L144 216C148 176 142 132 126 104C116 98 100 96 90 102Z"/>
+    <path class="ink thin" d="M112 100C110 140 112 180 114 214M82 208H144"/>
+    <path class="ink f0" d="M90 100L96 88H118L126 104Z"/>
+    <path class="chk" d="M90 100L96 88H118L126 104Z"/>
+    <!-- neck + head -->
+    <path class="ink f1" d="M96 84C96 94 98 98 100 100H116C116 94 114 90 112 84Z"/>
+    <g transform="translate(100 96) scale(.64) translate(-100 -96)">
+    <path class="ink f1" d="M78 42C76 24 90 10 110 12C130 14 138 40 128 64C122 78 112 90 98 94C88 96 80 92 78 86C74 86 72 82 72 78C68 76 66 72 64 68C60 66 60 62 64 58C70 56 74 52 78 42Z"/>
+    <path class="fi" d="M76 40C74 16 98 2 120 12C138 20 140 46 128 62C126 50 120 40 108 34C98 30 86 32 76 40Z"/><circle class="fi" cx="78" cy="32" r="8.5"/><circle class="fi" cx="83" cy="19" r="8.5"/><circle class="fi" cx="95" cy="9" r="8.5"/><circle class="fi" cx="108" cy="6" r="8.5"/><circle class="fi" cx="121" cy="11" r="8.5"/><circle class="fi" cx="132" cy="21" r="8.5"/><circle class="fi" cx="138" cy="34" r="8.5"/><circle class="fi" cx="138" cy="47" r="8.5"/><circle class="fi" cx="131" cy="59" r="8.5"/><path d="M74 32c3 -3 7 -1 6 3c-1 3 -5 3 -6 0" fill="none" style="stroke:var(--paper)" stroke-width="1.1" stroke-linecap="round"/><path d="M79 19c3 -3 7 -1 6 3c-1 3 -5 3 -6 0" fill="none" style="stroke:var(--paper)" stroke-width="1.1" stroke-linecap="round"/><path d="M91 9c3 -3 7 -1 6 3c-1 3 -5 3 -6 0" fill="none" style="stroke:var(--paper)" stroke-width="1.1" stroke-linecap="round"/><path d="M104 6c3 -3 7 -1 6 3c-1 3 -5 3 -6 0" fill="none" style="stroke:var(--paper)" stroke-width="1.1" stroke-linecap="round"/><path d="M117 11c3 -3 7 -1 6 3c-1 3 -5 3 -6 0" fill="none" style="stroke:var(--paper)" stroke-width="1.1" stroke-linecap="round"/><path d="M128 21c3 -3 7 -1 6 3c-1 3 -5 3 -6 0" fill="none" style="stroke:var(--paper)" stroke-width="1.1" stroke-linecap="round"/><path d="M134 34c3 -3 7 -1 6 3c-1 3 -5 3 -6 0" fill="none" style="stroke:var(--paper)" stroke-width="1.1" stroke-linecap="round"/><path d="M134 47c3 -3 7 -1 6 3c-1 3 -5 3 -6 0" fill="none" style="stroke:var(--paper)" stroke-width="1.1" stroke-linecap="round"/><path d="M127 59c3 -3 7 -1 6 3c-1 3 -5 3 -6 0" fill="none" style="stroke:var(--paper)" stroke-width="1.1" stroke-linecap="round"/>
+    <path class="ink f1" d="M112 42C116 34 126 36 126 46C126 56 118 60 112 56Z"/>
+        <circle class="fi" cx="79" cy="51" r="2.2"/>
+    <path class="ink" d="M70 40C74 37 81 37 86 40"/>
+    <path class="ink thin" d="M72 79C76 82 80 81 84 78"/>
+    <path class="hat" d="M112 72C120 70 126 64 128 58C126 72 118 82 106 90Z" opacity=".5"/>
+    </g>
+    <!-- arm -->
+    <path class="ink f0" d="M96 106C86 126 80 150 78 170L40 184L38 196L88 192C104 176 112 146 118 114Z"/>
+    <path class="chk" d="M96 106C86 126 80 150 78 170L40 184L38 196L88 192C104 176 112 146 118 114Z" fill="url(#chk2)"/>
+    <path class="ink f1" d="M44 182C34 180 26 184 24 192C28 198 38 200 46 196Z"/>
+    <path class="ink thin" d="M28 190H40M30 194H42"/>
+  </g>
+  <g class="tag"><rect x="453" y="262" width="126" height="38"/><text id="mantext" x="516" y="289">play music</text></g>
+</g>
+
+</g>
+</svg>
+<p class="hint" id="hint">Tap an object to zoom in · pinch to zoom · double-tap empty space to reset</p>
 </div></main>
 <script>
-  var root = document.documentElement, stage = document.getElementById('stage'), man = document.getElementById('man');
-  root.classList.toggle('seen', root.classList.contains('night'));
+  var root = document.documentElement, stage = document.getElementById('stage'), svg = document.getElementById('room'),
+      cam = document.getElementById('cam'), man = document.getElementById('man'), mantext = document.getElementById('mantext');
 
-  // Day / night, shared with the other pages through localStorage
-  document.querySelectorAll('[data-theme]').forEach(function(b) {
-    b.onclick = function() {
-      var night = root.classList.toggle('night');
-      root.classList.remove('night-only');
-      root.classList.add('seen');
-      stage.classList.remove('focus');
-      try { localStorage.setItem('theme', night ? 'night' : 'day'); } catch (e) {}
-    };
+  // Camera: wheel, pinch, drag, + - 0 keys and the round buttons. Starts zoomed out.
+  var s = { k: 1, x: 0, y: 0 }, KMIN = .12, KMAX = 5, moved = 0;
+  function draw() { cam.setAttribute('transform', 'translate(' + s.x + ' ' + s.y + ') scale(' + s.k + ')'); }
+  function fit() {
+    var w = svg.clientWidth, h = svg.clientHeight, cx = 860, cy = 430;
+    if (w < h * .8) { s.k = Math.max(.2, w / 1540); cx = 770; cy = 440; }  // phones: the whole room in view; tapping an object zooms to it
+    else s.k = Math.min(.62 * w / 1720, .62 * h / 745);                  // desktop: the whole room, small, in white space
+    s.x = w / 2 - cx * s.k; s.y = h / 2 + 12 - cy * s.k; draw();
+  }
+  function pt(x, y) { var p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+  function zoomAt(f, x, y) {
+    var k = Math.min(KMAX, Math.max(KMIN, s.k * f)), p = pt(x, y);
+    s.x = p.x - (p.x - s.x) * k / s.k; s.y = p.y - (p.y - s.y) * k / s.k; s.k = k; draw();
+  }
+  function mid() { var r = svg.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+  function step(f) { var c = mid(); zoomAt(f, c[0], c[1]); }
+  svg.addEventListener('wheel', function(e) { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.clientX, e.clientY); }, { passive: false });
+  var ptrs = {};
+  svg.addEventListener('pointerdown', function(e) { cancelAnimationFrame(anim); document.getElementById('hint').classList.add('gone'); ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; });
+  svg.addEventListener('pointermove', function(e) {
+    var p = ptrs[e.pointerId]; if (!p) return;
+    var ids = Object.keys(ptrs);
+    if (ids.length === 2) {
+      var a = ptrs[ids[0]], b = ptrs[ids[1]], d0 = Math.hypot(a.x - b.x, a.y - b.y);
+      p.x = e.clientX; p.y = e.clientY;
+      if (d0 > 0) zoomAt(Math.hypot(a.x - b.x, a.y - b.y) / d0, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      moved = 9; return;
+    }
+    var q0 = pt(p.x, p.y), q1 = pt(e.clientX, e.clientY);
+    moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y);
+    if (moved > 6) { svg.classList.add('drag'); s.x += q1.x - q0.x; s.y += q1.y - q0.y; draw(); }
+    p.x = e.clientX; p.y = e.clientY;
   });
+  // Two quick taps or clicks on empty space bring the whole room back
+  var lastTap = 0;
+  function up(e) {
+    var p = ptrs[e.pointerId]; delete ptrs[e.pointerId]; svg.classList.remove('drag');
+    if (e.type !== 'pointerup' || !p || moved > 6 || e.target.closest('.o')) return;
+    var t = performance.now();
+    if (t - lastTap < 350) { lastTap = 0; fit(); } else lastTap = t;
+  }
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('pointerleave', up);
+  // Touch screens have no hover: the first tap on a link zooms to it and shows its name, the second opens it.
+  // A drag that ends on an object is a pan, not a click.
+  var touchy = matchMedia('(hover:none)').matches, sel = null, anim = 0;
+  function fly(k, x, y) {
+    cancelAnimationFrame(anim);
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) { s.k = k; s.x = x; s.y = y; draw(); return; }
+    var a = { k: s.k, x: s.x, y: s.y }, t0 = performance.now();
+    (function tick(t) {
+      var p = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - p, 3);
+      s.k = a.k + (k - a.k) * e; s.x = a.x + (x - a.x) * e; s.y = a.y + (y - a.y) * e; draw();
+      if (p < 1) anim = requestAnimationFrame(tick);
+    })(t0);
+  }
+  function unselect() { if (sel) sel.classList.remove('on'); sel = null; }
+  function select(el) {
+    unselect(); sel = el; el.classList.add('on');
+    var b = el.getBBox(), w = svg.clientWidth, h = svg.clientHeight,
+        k = Math.min(1.1, Math.max(.5, Math.min(w * .7 / b.width, h * .4 / b.height)));
+    fly(k, w / 2 - (b.x + b.width / 2) * k, h * .42 - (b.y + b.height / 2) * k);
+  }
+  svg.addEventListener('click', function(e) {
+    if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; return; }
+    if (!touchy || e.target.closest('.qz')) return;
+    var a = e.target.closest('a.o');
+    if (a && a !== sel) { e.preventDefault(); e.stopPropagation(); select(a); }
+    else if (!a) unselect();
+  }, true);
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === '+' || e.key === '=') step(1.35); else if (e.key === '-') step(1 / 1.35); else if (e.key === '0') fit();
+  });
+  var lastW = svg.clientWidth;
+  addEventListener('resize', function() { if (svg.clientWidth !== lastW) { lastW = svg.clientWidth; fit(); } });
+  fit();
 
-  // Mouse over a thing: it stays sharp while the rest of the room blurs
-  var blur = document.querySelector('.blur');
-  if (matchMedia('(hover:hover)').matches) document.querySelectorAll('.door').forEach(function(d) {
-    d.onmouseenter = function() {
-      var b = blur.getBoundingClientRect(), r = d.getBoundingClientRect();
-      // A soft-edged hole: solid left/right of the thing, plus solid above/below it
-      var side = function(to, from, till) { return 'linear-gradient(' + to + ',#000 ' + (from - 14) + 'px,#0000 ' + (from + 2) + 'px ' + (till - 2) + 'px,#000 ' + (till + 14) + 'px)'; };
-      blur.style.webkitMaskImage = blur.style.maskImage = side('to right', r.left - b.left - 6, r.right - b.left + 6) + ',' + side('to bottom', r.top - b.top - 6, r.bottom - b.top + 6);
-      stage.classList.add('focus');
-    };
-    d.onmouseleave = function() { stage.classList.remove('focus'); };
+  // Day / night: the lamp or the window. Shared with the other pages through localStorage.
+  function dayNight() {
+    var on = root.classList.toggle('night');
+    try { localStorage.setItem('theme', on ? 'night' : 'day'); } catch (e) {}
+  }
+  function act(id, fn) {
+    var el = document.getElementById(id);
+    el.addEventListener('click', fn);
+    el.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+  }
+  act('lamp', dayNight); act('window', dayNight);
+
+  // The ball rolls along the floor when clicked, and turns round at the ends
+  var mv = document.getElementById('ballmv'), spin = document.getElementById('ballrot'), bx = 0, bd = 1, br = 0;
+  act('ball', function() {
+    var nx = bx + bd * 220;
+    if (1130 + nx > 1420 || 1130 + nx < 880) { bd = -bd; nx = bx + bd * 220; }
+    br += (nx - bx) / 30 * 57.3; bx = nx;
+    mv.style.transform = 'translate(' + bx + 'px,0)'; spin.style.transform = 'rotate(' + br + 'deg)';
   });
 
   // The pianist: a slow jazz loop made with Web Audio, so there is no file to download
@@ -201,13 +505,13 @@
   }
   function music(on) {
     clearInterval(timer); timer = 0;
-    if (on) { if (!ac) setup(); ac.resume(); playBar(); timer = setInterval(playBar, 3600); stage.classList.remove('focus'); }
+    if (on) { if (!ac) setup(); ac.resume(); playBar(); timer = setInterval(playBar, 3600); }
     else if (ac) ac.suspend();
     stage.classList.toggle('playing', on);
-    man.firstChild.textContent = on ? 'stop music' : 'play music';
+    mantext.textContent = on ? 'stop music' : 'play music';
   }
-  man.onclick = function() { music(!timer); };
   document.addEventListener('visibilitychange', function() { if (document.hidden) music(false); });
+  act('man', function() { music(!timer); });
 </script>
 </body>
 </html>

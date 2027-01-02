@@ -1,32 +1,42 @@
 const { test, expect } = require('@playwright/test');
 
-// One spot on each drawn object, in % of the room picture. They come from the picture, not from the
-// page's own click areas, so a click area that drifts off its object fails here.
-const WIDE = {
-  poster: [52.2, 30.8], shelf: [35.6, 41.2], desk: [71.6, 64.4], laptop: [76.7, 56.9], tree: [86.4, 60.2],
-  piano: [14.9, 60.3], man: [27.1, 62.8], dog: [42.1, 79.9], ball: [64.0, 81.4], window: [67.8, 43.1], lamp: [26.3, 28.4],
-};
-const TALL = {
-  poster: [47.3, 44.3], shelf: [25.4, 47.6], desk: [64.0, 63.8], laptop: [73.0, 56.8],
-  piano: [22.6, 70.2], man: [51.1, 69.8], dog: [49.9, 84.9], ball: [74.1, 79.2], window: [62.6, 27.3], lamp: [52.6, 25.9],
+// One spot on each drawn object, in the room's own coordinates (the numbers used in the drawing).
+// They are converted to screen pixels through the camera, so a click area that drifts off its object fails here.
+const SPOTS = {
+  poster: [965, 195], shelf: [760, 330], desk: [1400, 472], laptop: [1377, 420], tree: [1010, 626],
+  piano: [119, 506], man: [538, 439], dog: [700, 668], ball: [1130, 712], window: [1200, 200], lamp: [394, 126],
 };
 const PAGES = {
   poster: '/photos/', shelf: '/reading/', desk: '/writing/', laptop: '/repos/', tree: '/photos/',
-  piano: '/listening/', dog: '/about/', ball: 'https://quiz.chinmaya.fyi/',
+  piano: '/listening/', dog: '/about/',
 };
 const SECTIONS = ['writing', 'reading', 'listening', 'repos', 'photos'];
 
 const isPhone = () => test.info().project.name.endsWith('phone');
 const night = (page) => page.evaluate(() => document.documentElement.classList.contains('night'));
 
+// Show the whole room (a phone starts zoomed in), then find where a spot is on the screen
+async function showAll(page) {
+  await page.evaluate(() => {
+    var w = svg.clientWidth, h = svg.clientHeight;
+    s.k = Math.min(w / 1800, h / 800); s.x = (w - 1720 * s.k) / 2; s.y = (h - 800 * s.k) / 2; draw();
+  });
+}
 async function spot(page, [x, y]) {
-  const b = await page.locator('.img.day').boundingBox();
-  return [b.x + b.width * x / 100, b.y + b.height * y / 100];
+  return page.evaluate(([x, y]) => { const m = document.getElementById('cam').getScreenCTM(); return [m.a * x + m.e, m.d * y + m.f]; }, [x, y]);
 }
 async function press(page, at) {
   const [x, y] = await spot(page, at);
   await (isPhone() ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
 }
+// A touch screen has no hover, so the first tap on a link only zooms to it; the second opens it
+const touchy = (page) => page.evaluate(() => touchy);
+async function open(page, at) {
+  const twice = isPhone() && await touchy(page);
+  await press(page, at);
+  if (twice) { await page.waitForTimeout(700); await press(page, at); }
+}
+const scale = (page) => page.evaluate(() => s.k);
 
 let errors;
 test.beforeEach(async ({ page, baseURL }) => {
@@ -39,59 +49,105 @@ test.beforeEach(async ({ page, baseURL }) => {
 test.afterEach(() => expect(errors).toEqual([]));
 
 test('room: every object opens its page', async ({ page }) => {
-  for (const [name, at] of Object.entries(isPhone() ? TALL : WIDE)) {
-    if (!PAGES[name]) continue;
+  for (const name of Object.keys(PAGES)) {
     await test.step(name, async () => {
       await page.goto('/');
-      await press(page, at);
+      await showAll(page);
+      await open(page, SPOTS[name]);
       await expect(page).toHaveURL(PAGES[name]);
     });
   }
 });
 
 test('room: the shelf right behind the pianist still opens reading', async ({ page }) => {
-  test.skip(isPhone());
   await page.goto('/');
-  await press(page, [31, 50.4]);
+  await showAll(page);
+  await open(page, [640, 330]);
   await expect(page).toHaveURL('/reading/');
 });
 
-test('room: blur follows the mouse and clears', async ({ page }) => {
-  test.skip(isPhone(), 'no hover on a phone');
+test('room: on a touch screen the first tap zooms to a link and shows its name', async ({ page }) => {
   await page.goto('/');
-  const blur = page.locator('.blur');
-  await page.mouse.move(...await spot(page, WIDE.shelf));
-  await expect(blur).toHaveCSS('opacity', '1');
-  await page.mouse.move(...await spot(page, [60, 20]));
-  await expect(blur).toHaveCSS('opacity', '0', { timeout: 1000 });
-  // Clicking the light clears it even with the mouse still there
-  await page.mouse.move(...await spot(page, WIDE.lamp));
-  await expect(blur).toHaveCSS('opacity', '1');
-  await press(page, WIDE.lamp);
-  await expect(blur).toHaveCSS('opacity', '0', { timeout: 1000 });
+  test.skip(!(isPhone() && await touchy(page)), 'touch screens only');
+  await showAll(page);
+  const before = await scale(page);
+  await press(page, SPOTS.shelf);
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('#shelf')).toHaveClass(/on/);
+  await expect.poll(() => scale(page)).toBeGreaterThan(before);
+  await page.touchscreen.tap(195, 100);
+  await expect(page.locator('.o.on')).toHaveCount(0);
+});
+
+test('room: starts zoomed out, the keys zoom and 0 fits, and two quick clicks on empty space fit', async ({ page }) => {
+  await page.goto('/');
+  const start = await scale(page);
+  await page.keyboard.press('+');
+  expect(await scale(page)).toBeGreaterThan(start);
+  await page.keyboard.press('-');
+  await page.keyboard.press('-');
+  expect(await scale(page)).toBeLessThan(start);
+  await page.keyboard.press('0');
+  expect(await scale(page)).toBeCloseTo(start, 5);
+  await page.keyboard.press('+');
+  const tap = () => (isPhone() ? page.touchscreen.tap(195, 100) : page.mouse.click(700, 60));
+  await tap(); await tap();
+  expect(await scale(page)).toBeCloseTo(start, 5);
+});
+
+test('room: wheel zooms and a drag that ends on an object does not open it', async ({ page }) => {
+  test.skip(isPhone(), 'mouse only');
+  await page.goto('/');
+  await showAll(page);
+  const [x, y] = await spot(page, SPOTS.shelf);
+  const before = await scale(page);
+  await page.mouse.move(x, y);
+  await page.mouse.wheel(0, -300);
+  await expect.poll(() => scale(page)).toBeGreaterThan(before);
+  await showAll(page);
+  const [px, py] = await spot(page, SPOTS.shelf);
+  const at = await page.evaluate(() => [s.x, s.y]);
+  await page.mouse.move(px, py);
+  await page.mouse.down();
+  await page.mouse.move(px + 60, py + 30, { steps: 5 });
+  await page.mouse.up();
+  await expect(page).toHaveURL('/');
+  expect(await page.evaluate(() => [s.x, s.y])).not.toEqual(at);
 });
 
 test('room: pianist starts and stops the music', async ({ page }) => {
   await page.goto('/');
-  const at = (isPhone() ? TALL : WIDE).man;
-  await press(page, at);
+  await showAll(page);
+  await press(page, SPOTS.man);
   await expect(page.locator('#man')).toHaveText('stop music');
   await expect.poll(() => page.evaluate(() => ac.state)).toBe('running');
-  await press(page, at);
+  await press(page, SPOTS.man);
   await expect(page.locator('#man')).toHaveText('play music');
   await expect.poll(() => page.evaluate(() => ac.state)).toBe('suspended');
 });
 
+test('room: the ball rolls when clicked, and the quiz link is on its label', async ({ page }) => {
+  await page.goto('/');
+  await showAll(page);
+  const moved = () => page.evaluate(() => document.getElementById('ballmv').style.transform);
+  expect(await moved()).toBe('');
+  await press(page, SPOTS.ball);
+  await expect.poll(moved).toMatch(/^translate\(220px/);
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('a.qz')).toHaveAttribute('href', 'https://quiz.chinmaya.fyi');
+});
+
 test('room: light and window switch day and night, and other pages follow', async ({ page }) => {
   await page.goto('/');
-  const at = isPhone() ? TALL : WIDE;
-  await press(page, at.lamp);
+  await showAll(page);
+  await press(page, SPOTS.lamp);
   expect(await night(page)).toBe(true);
   await page.goto('/writing/');
   await expect(page.locator('html')).not.toHaveClass(/day/);
   await page.goto('/');
   expect(await night(page)).toBe(true);
-  await press(page, at.window);
+  await showAll(page);
+  await press(page, SPOTS.window);
   expect(await night(page)).toBe(false);
   await page.goto('/writing/');
   await expect(page.locator('html')).toHaveClass(/day/);
