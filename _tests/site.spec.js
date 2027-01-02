@@ -79,15 +79,19 @@ test('room: on a touch screen the first tap zooms to a link and shows its name',
   await expect(page.locator('.o.on')).toHaveCount(0);
 });
 
-test('room: starts zoomed out, and the buttons zoom and fit', async ({ page }) => {
+test('room: starts zoomed out, the keys zoom and 0 fits, and two quick clicks on empty space fit', async ({ page }) => {
   await page.goto('/');
   const start = await scale(page);
-  await page.locator('#zin').click();
+  await page.keyboard.press('+');
   expect(await scale(page)).toBeGreaterThan(start);
-  await page.locator('#zout').click();
-  await page.locator('#zout').click();
+  await page.keyboard.press('-');
+  await page.keyboard.press('-');
   expect(await scale(page)).toBeLessThan(start);
-  await page.locator('#fit').click();
+  await page.keyboard.press('0');
+  expect(await scale(page)).toBeCloseTo(start, 5);
+  await page.keyboard.press('+');
+  const tap = () => (isPhone() ? page.touchscreen.tap(195, 100) : page.mouse.click(700, 60));
+  await tap(); await tap();
   expect(await scale(page)).toBeCloseTo(start, 5);
 });
 
@@ -109,13 +113,6 @@ test('room: wheel zooms and a drag that ends on an object does not open it', asy
   await page.mouse.up();
   await expect(page).toHaveURL('/');
   expect(await page.evaluate(() => [s.x, s.y])).not.toEqual(at);
-});
-
-test('room: the names button shows every name', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('#lab').click();
-  await expect(page.locator('#stage')).toHaveClass(/labels/);
-  await expect(page.locator('#lab')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('room: pianist starts and stops the music', async ({ page }) => {
@@ -140,7 +137,7 @@ test('room: the ball rolls when clicked, and the quiz link is on its label', asy
   await expect(page.locator('a.qz')).toHaveAttribute('href', 'https://quiz.chinmaya.fyi');
 });
 
-test('room: light, window and the moon button switch day and night, and other pages follow', async ({ page }) => {
+test('room: light and window switch day and night, and other pages follow', async ({ page }) => {
   await page.goto('/');
   await showAll(page);
   await press(page, SPOTS.lamp);
@@ -154,9 +151,6 @@ test('room: light, window and the moon button switch day and night, and other pa
   expect(await night(page)).toBe(false);
   await page.goto('/writing/');
   await expect(page.locator('html')).toHaveClass(/day/);
-  await page.goto('/');
-  await page.locator('#night').click();
-  expect(await night(page)).toBe(true);
 });
 
 for (const name of SECTIONS) {

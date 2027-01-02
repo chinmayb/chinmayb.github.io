@@ -36,12 +36,12 @@ alt text.
 
 The home page (`index.html`) is a standalone pen-and-ink drawing of a room: one inline SVG,
 drawn in a fixed coordinate space that a camera (`#cam`) moves and scales, so wheel, pinch, drag
-and the round buttons zoom and pan it. Every object is an `<a class="o">` link (or a `<g class="o">`
+and the +, - and 0 keys zoom and pan it (two quick taps on empty space reset the view). There are no on-screen buttons. Every object is an `<a class="o">` link (or a `<g class="o">`
 button for the lamp, window, pianist and ball) with a label that shows on hover. Colours come from
 the CSS variables `--paper`, `--ink` and `--s1`..`--s4`, and night mode swaps them. There are no
 pictures to keep in sync. The bicycle is drawn only once `strava_url` is set in `_config.yml`.
 The pianist starts a Web Audio loop, the ball rolls when clicked (its label links to the quiz), and
-the lamp, window and moon button switch day and night (saved as `theme` in localStorage).
+the lamp and window switch day and night (saved as `theme` in localStorage).
 
 The section pages live in `_includes/home.html`. `writing/`, `reading/`, `listening/`,
 `repos/` and `photos/` each include it with a `tab=` value, and only that section is
