@@ -1,61 +1,30 @@
-{% assign books_doc = site.longreads | where: "title", "Books" | first %}
-{% if books_doc %}
-  {% assign reading_books = books_doc.books | where: "status", "reading" %}
-  {% assign read_books    = books_doc.books | where: "status", "read" %}
-  {% assign want_books    = books_doc.books | where: "status", "want" %}
-
-  {% if reading_books.size > 0 %}
-  <div class="book-group">
-    <div class="book-group-label">currently reading</div>
-    <ul class="link-list">
-      {% for book in reading_books %}
-      <li>
-        <a href="{{ book.url }}" target="_blank" rel="noopener">{{ book.title }}</a>
-        {% if book.author %}<span class="source">{{ book.author }}</span>{% endif %}
-      </li>
+{% assign b = site.data.books %}
+{% if b.read.size > 0 or b.reading.size > 0 or b.want.size > 0 %}
+<div class="shelf">
+  {% if b.reading.size > 0 %}
+  <section class="shelf-year">
+    <h3>reading now</h3>
+    {% include shelf-grid.html books=b.reading %}
+  </section>
+  {% endif %}
+  {% assign by_year = b.read | group_by: "year" | sort: "name" | reverse %}
+  {% for g in by_year %}
+  <section class="shelf-year">
+    <h3>{% if g.name == "" %}earlier{% else %}{{ g.name }}{% endif %}</h3>
+    {% include shelf-grid.html books=g.items %}
+  </section>
+  {% endfor %}
+  {% if b.want.size > 0 %}
+  <section class="shelf-year">
+    <h3>want to read</h3>
+    <ul class="shelf-want">
+      {% for book in b.want %}
+      <li><a href="{{ book.url }}" target="_blank" rel="noopener">{{ book.title }}</a> <small>{{ book.author }}</small></li>
       {% endfor %}
     </ul>
-  </div>
+  </section>
   {% endif %}
-
-  {% if site.data.books_read.size > 0 %}
-  <div class="book-group">
-    <div class="book-group-label">read</div>
-    <div class="shelf">
-      {% assign by_year = site.data.books_read | group_by: "year" | sort: "name" | reverse %}
-      {% for g in by_year %}
-      <section class="shelf-year">
-        <h3>{% if g.name == "" %}earlier{% else %}{{ g.name }}{% endif %}</h3>
-        <ul>
-          {% for book in g.items %}
-          <li>
-            <a href="{{ book.url }}" target="_blank" rel="noopener" title="{{ book.title | escape }} · {{ book.author | escape }}">
-              {% if book.cover != "" %}<img src="{{ book.cover }}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noc'}))">{% else %}<i class="noc"></i>{% endif %}
-              <span>{{ book.title }}</span>
-            </a>
-          </li>
-          {% endfor %}
-        </ul>
-      </section>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
-
-  {% if want_books.size > 0 %}
-  <div class="book-group">
-    <div class="book-group-label">want to read</div>
-    <ul class="link-list">
-      {% for book in want_books %}
-      <li>
-        <a href="{{ book.url }}" target="_blank" rel="noopener">{{ book.title }}</a>
-        {% if book.author %}<span class="source">{{ book.author }}</span>{% endif %}
-      </li>
-      {% endfor %}
-    </ul>
-  </div>
-  {% endif %}
-
+</div>
 {% else %}
   <p class="empty-state">No books yet.</p>
 {% endif %}

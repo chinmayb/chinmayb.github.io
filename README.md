@@ -22,23 +22,21 @@ All content lives in plain markdown files with YAML front matter.
 
 ```bash
 make reads        # _longreads/longreads.md   — long articles
-make books        # _longreads/books.md       — books (status: reading/read/want)
 make podcasts     # _podcasts/podcasts.md     — podcasts
 make repos        # _repos/repos.md           — repos
 make post         # create a new dated post interactively
 ```
 
-### Adding a book
+### Updating books
 
-Edit `_longreads/books.md`:
+Books come from a Goodreads export (My Books → Import and export → Export Library).
+Keep the CSV outside the repo (it has private notes), then run:
 
-```yaml
-books:
-  - title: Book Title
-    author: Author Name
-    status: reading   # reading | read | want
-    url: https://...
+```bash
+python3 -I scripts/import_goodreads.py "path/to/goodreads_library_export.csv"
 ```
+
+It rewrites `_data/books.json` (read, currently reading, want to read). Takes a couple of minutes for the cover lookups.
 
 ### Adding a long article
 

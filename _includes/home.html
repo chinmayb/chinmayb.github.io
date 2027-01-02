@@ -42,14 +42,14 @@
   {% if initial == "reading" %}
   <section class="tab-section" aria-label="Reading">
     <div class="sub-nav">
-      <button class="sub-btn active" data-sub="articles">long articles</button>
-      <button class="sub-btn" data-sub="books">books</button>
+      <button class="sub-btn active" data-sub="books">books</button>
+      <button class="sub-btn" data-sub="articles">long articles</button>
     </div>
-    <div class="sub-section active" id="sub-articles">
-      <ul class="link-list">{% include reading-list.html %}</ul>
-    </div>
-    <div class="sub-section" id="sub-books">
+    <div class="sub-section active" id="sub-books">
       {% include books-list.html %}
+    </div>
+    <div class="sub-section" id="sub-articles">
+      <ul class="link-list">{% include reading-list.html %}</ul>
     </div>
   </section>
   {% endif %}

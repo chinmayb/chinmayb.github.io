@@ -1,0 +1,10 @@
+<ul>
+  {% for book in include.books %}
+  <li>
+    <a href="{{ book.url }}" target="_blank" rel="noopener" title="{{ book.title | escape }} · {{ book.author | escape }}">
+      {% if book.cover != "" %}<img src="{{ book.cover }}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noc'}))">{% else %}<i class="noc"></i>{% endif %}
+      <span>{{ book.title }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
