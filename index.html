@@ -46,6 +46,7 @@
     .o{cursor:pointer;outline:none;transition:transform .2s,filter .2s}
     .o:hover,.o:focus-visible{transform:translateY(-5px);filter:drop-shadow(0 7px 4px rgba(0,0,0,.25))}
     .night .o:hover,.night .o:focus-visible{filter:drop-shadow(0 7px 4px rgba(0,0,0,.7))}
+    .o.ask .qz{display:block;opacity:1;pointer-events:auto}
     .tag,.qz{opacity:0;transition:opacity .15s;pointer-events:none}
     .o:hover .tag,.o:focus-visible .tag,.o:hover .qz,.o:focus-within .qz{opacity:1}
     .o:hover .qz,.o:focus-within .qz{pointer-events:auto}
@@ -422,14 +423,17 @@
   }
   function act(id, fn) {
     var el = document.getElementById(id);
-    el.addEventListener('click', fn);
+    el.addEventListener('click', function(e) { fn(e); });
     el.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
   }
   act('lamp', dayNight); act('window', dayNight);
 
   // The ball rolls along the floor when clicked, and turns round at the ends
   var mv = document.getElementById('ballmv'), spin = document.getElementById('ballrot'), bx = 0, bd = 1, br = 0;
-  act('ball', function() {
+  var ask = 0, ballEl = document.getElementById('ball');
+  act('ball', function(e) {
+    if (e && e.target.closest('.qz')) return;              // the quiz chip is a link: let it open
+    ballEl.classList.add('ask'); clearTimeout(ask); ask = setTimeout(function() { ballEl.classList.remove('ask'); }, 4000);
     var d = 220, lim = 290, nx = bx + bd * d;
     if (nx > lim || nx < -lim) { bd = -bd; nx = bx + bd * d; }
     br += (nx - bx) / 30 * 57.3; bx = nx;
