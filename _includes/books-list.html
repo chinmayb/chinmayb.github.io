@@ -18,17 +18,27 @@
   </div>
   {% endif %}
 
-  {% if read_books.size > 0 %}
+  {% if site.data.books_read.size > 0 %}
   <div class="book-group">
     <div class="book-group-label">read</div>
-    <ul class="link-list">
-      {% for book in read_books %}
-      <li>
-        <a href="{{ book.url }}" target="_blank" rel="noopener">{{ book.title }}</a>
-        {% if book.author %}<span class="source">{{ book.author }}</span>{% endif %}
-      </li>
+    <div class="shelf">
+      {% assign by_year = site.data.books_read | group_by: "year" | sort: "name" | reverse %}
+      {% for g in by_year %}
+      <section class="shelf-year">
+        <h3>{% if g.name == "" %}earlier{% else %}{{ g.name }}{% endif %}</h3>
+        <ul>
+          {% for book in g.items %}
+          <li>
+            <a href="{{ book.url }}" target="_blank" rel="noopener" title="{{ book.title | escape }} · {{ book.author | escape }}">
+              {% if book.cover != "" %}<img src="{{ book.cover }}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noc'}))">{% else %}<i class="noc"></i>{% endif %}
+              <span>{{ book.title }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
       {% endfor %}
-    </ul>
+    </div>
   </div>
   {% endif %}
 
