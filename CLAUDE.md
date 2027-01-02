@@ -35,9 +35,14 @@ alt text.
 ## Pages and URLs
 
 The home page (`index.html`) is a standalone pen-and-ink drawing of a room: one inline SVG,
-drawn in a fixed coordinate space that a camera (`#cam`) moves and scales, so wheel, pinch, drag
-and the +, - and 0 keys zoom and pan it (two quick taps on empty space reset the view). There are no on-screen buttons. Every object is an `<a class="o">` link (or a `<g class="o">`
-button for the lamp, window, pianist and ball) with a label that shows on hover. Colours come from
+drawn in a fixed coordinate space that a camera (`#cam`) moves and scales. With a mouse, wheel,
+drag and the +, - and 0 keys zoom and pan it (two quick clicks on empty space reset the view).
+A touch screen is still: nothing pans or zooms, every label is always shown and one tap opens.
+On a portrait screen (`tall` in the script) the same objects are moved into rows (the `PORTRAIT`
+offsets) so the whole room fits; the desktop drawing is untouched. There are no on-screen buttons.
+Every object is an `<a class="o">` link (or a `<g class="o">` button for the lamp, window, pianist
+and ball) with a label that shows on hover. The desk is the only link to writing (there is no
+repos link on the room; `repos/` still exists). Colours come from
 the CSS variables `--paper`, `--ink` and `--s1`..`--s4`, and night mode swaps them. There are no
 pictures to keep in sync. The bicycle is drawn only once `strava_url` is set in `_config.yml`.
 The pianist starts a Web Audio loop, the ball rolls when clicked (its label links to the quiz), and
