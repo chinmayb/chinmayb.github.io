@@ -678,3 +678,7 @@ footer span { margin-left: 0.6rem; }
 .shelf .noc { position: relative; border-left: 5px solid #3a3a42; }
 .shelf .noc::after { content: ""; position: absolute; left: 22%; right: 18%; top: 22%; height: 6px; background: #3a3a42; box-shadow: 0 14px 0 #2a2a30, 0 28px 0 #2a2a30; }
 .shelf span { display: block; margin-top: .5rem; font-size: .72rem; line-height: 1.35; }
+.shelf ul.shelf-want { display: block; }
+.shelf-want li { font-size: .78rem; line-height: 1.5; padding: .2rem 0; }
+.shelf-want a:hover { text-decoration: underline; }
+.shelf-want small { color: #8a8a93; margin-left: .5rem; font-size: inherit; }

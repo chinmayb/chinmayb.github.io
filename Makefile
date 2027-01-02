@@ -6,9 +6,6 @@ serve:
 reads:
 	$(EDITOR) _longreads/longreads.md
 
-books:
-	$(EDITOR) _longreads/books.md
-
 podcasts:
 	$(EDITOR) _podcasts/podcasts.md
 
@@ -45,4 +42,4 @@ post:
 	$(EDITOR) $$file; \
 	echo "Created $$file"
 
-.PHONY: serve docker-serve verify lint-md reads books podcasts repos post test-ui
+.PHONY: serve docker-serve verify lint-md reads podcasts repos post test-ui
