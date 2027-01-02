@@ -29,6 +29,13 @@ async function press(page, at) {
   const [x, y] = await spot(page, at);
   await (isPhone() ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
 }
+// A touch screen has no hover, so the first tap on a link only zooms to it; the second opens it
+const touchy = (page) => page.evaluate(() => touchy);
+async function open(page, at) {
+  const twice = isPhone() && await touchy(page);
+  await press(page, at);
+  if (twice) { await page.waitForTimeout(700); await press(page, at); }
+}
 const scale = (page) => page.evaluate(() => s.k);
 
 let errors;
@@ -46,7 +53,7 @@ test('room: every object opens its page', async ({ page }) => {
     await test.step(name, async () => {
       await page.goto('/');
       await showAll(page);
-      await press(page, SPOTS[name]);
+      await open(page, SPOTS[name]);
       await expect(page).toHaveURL(PAGES[name]);
     });
   }
@@ -55,8 +62,21 @@ test('room: every object opens its page', async ({ page }) => {
 test('room: the shelf right behind the pianist still opens reading', async ({ page }) => {
   await page.goto('/');
   await showAll(page);
-  await press(page, [640, 330]);
+  await open(page, [640, 330]);
   await expect(page).toHaveURL('/reading/');
+});
+
+test('room: on a touch screen the first tap zooms to a link and shows its name', async ({ page }) => {
+  await page.goto('/');
+  test.skip(!(isPhone() && await touchy(page)), 'touch screens only');
+  await showAll(page);
+  const before = await scale(page);
+  await press(page, SPOTS.shelf);
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('#shelf')).toHaveClass(/on/);
+  await expect.poll(() => scale(page)).toBeGreaterThan(before);
+  await page.touchscreen.tap(195, 100);
+  await expect(page.locator('.o.on')).toHaveCount(0);
 });
 
 test('room: starts zoomed out, and the buttons zoom and fit', async ({ page }) => {

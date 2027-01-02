@@ -52,6 +52,10 @@
     .tag rect,.qz rect{fill:var(--chip);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
     .tag text,.qz text{font:600 21px Inter,sans-serif;fill:var(--ink);text-anchor:middle}
     @media(hover:none){.o:hover{transform:none;filter:none}}
+    .o.on{transform:translateY(-5px);filter:drop-shadow(0 7px 4px rgba(0,0,0,.25))}
+    .o.on .tag{opacity:1}
+    .hint{display:none}
+    @media(hover:none){.hint{display:block;position:absolute;z-index:1;left:0;right:0;top:88px;text-align:center;font-size:13px;opacity:.7;pointer-events:none;transition:opacity .5s}.hint.gone{opacity:0}}
 
     /* Controls */
     .ctl{position:absolute;z-index:3;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px}
@@ -212,7 +216,7 @@
   <rect class="ink thin f2" x="478" y="202" width="213" height="394"/>
   <path class="ink" d="M478 290H691M478 385H691M478 480H691M478 545H691"/>
   <g><rect class="ink thin f4" x="486" y="221" width="12" height="69"/><path class="hat" d="M487 222H497 V289 H487 Z" opacity=".5"/><rect class="ink thin f4" x="499" y="222" width="12" height="68"/><rect class="ink thin f1" x="511" y="223" width="13" height="67"/><rect class="ink thin f4" x="524" y="224" width="9" height="66"/><path class="ink thin" d="M525 231H532"/><rect class="ink thin f2" x="534" y="218" width="15" height="72"/><rect class="ink thin f1" x="550" y="218" width="12" height="72"/><rect class="ink thin f4" x="562" y="238" width="13" height="52"/><rect class="ink thin f3" x="575" y="232" width="9" height="58"/><rect class="ink thin f3" x="585" y="224" width="11" height="66"/><path class="hat" d="M586 225H595 V289 H586 Z" opacity=".5"/><rect class="ink thin f4" x="597" y="218" width="10" height="72"/><rect class="ink thin f1" x="608" y="224" width="9" height="66"/><path class="ink thin" d="M609 231H616"/><rect class="ink thin f4" x="618" y="216" width="9" height="74"/><path class="ink thin" d="M619 223H626"/><rect class="ink thin f2" x="627" y="229" width="13" height="61"/><path class="ink thin" d="M628 236H639"/><rect class="ink thin f4" x="640" y="235" width="12" height="55"/><path class="ink thin" d="M641 242H651"/><rect class="ink thin f2" x="652" y="217" width="9" height="73"/><path class="ink thin" d="M653 224H660"/><rect class="ink thin f1" x="661" y="226" width="12" height="64"/><path class="ink thin" d="M662 233H672"/><rect class="ink thin f3" x="486" y="308" width="13" height="77"/><rect class="ink thin f4" x="500" y="326" width="11" height="59"/><path class="ink thin" d="M501 333H510"/><rect class="ink thin f3" x="512" y="324" width="9" height="61"/><rect class="ink thin f4" x="521" y="314" width="9" height="71"/><rect class="ink thin f2" x="531" y="322" width="13" height="63"/><rect class="ink thin f1" x="545" y="315" width="10" height="70"/><path class="ink thin" d="M546 322H554"/><rect class="ink thin f2" x="556" y="322" width="12" height="63"/><path class="ink thin" d="M557 329H567"/><rect class="ink thin f3" x="569" y="328" width="11" height="57"/><path class="ink thin" d="M570 335H579"/><rect class="ink thin f2" x="581" y="310" width="15" height="75"/><path class="ink thin" d="M582 317H595"/><rect class="ink thin f4" x="596" y="314" width="10" height="71"/><path class="ink thin" d="M597 321H605"/><rect class="ink thin f4" x="607" y="302" width="11" height="83"/><path class="ink thin" d="M608 309H617"/><rect class="ink thin f3" x="618" y="322" width="9" height="63"/><rect class="ink thin f4" x="627" y="317" width="13" height="68"/><rect class="ink thin f4" x="640" y="313" width="13" height="72"/><rect class="ink thin f3" x="654" y="308" width="10" height="77"/><path class="ink thin" d="M655 315H663"/><rect class="ink thin f1" x="664" y="321" width="13" height="64"/><path class="ink thin" d="M665 328H676"/><rect class="ink thin f3" x="486" y="406" width="15" height="74"/><rect class="ink thin f2" x="502" y="404" width="12" height="76"/><path class="ink thin" d="M503 411H513"/><rect class="ink thin f3" x="514" y="422" width="9" height="58"/><path class="hat" d="M515 423H522 V479 H515 Z" opacity=".5"/><rect class="ink thin f2" x="523" y="401" width="15" height="79"/><path class="ink thin" d="M524 408H537"/><rect class="ink thin f3" x="539" y="414" width="12" height="66"/><path class="ink thin" d="M540 421H550"/><rect class="ink thin f3" x="552" y="419" width="9" height="61"/><rect class="ink thin f2" x="562" y="404" width="13" height="76"/><path class="ink thin" d="M563 411H574"/><rect class="ink thin f2" x="575" y="423" width="15" height="57"/><path class="ink thin" d="M576 430H589"/><rect class="ink thin f2" x="591" y="422" width="10" height="58"/><path class="ink thin" d="M592 429H600"/><rect class="ink thin f3" x="602" y="405" width="13" height="75"/><path class="ink thin" d="M603 412H614"/><rect class="ink thin f1" x="615" y="413" width="12" height="67"/><rect class="ink thin f3" x="628" y="419" width="13" height="61"/><path class="ink thin" d="M629 426H640"/><rect class="ink thin f1" x="641" y="412" width="12" height="68"/><path class="ink thin" d="M642 419H652"/><rect class="ink thin f1" x="653" y="404" width="9" height="76"/><path class="ink thin" d="M654 411H661"/><rect class="ink thin f4" x="662" y="414" width="15" height="66"/><path class="ink thin" d="M663 421H676"/><rect class="ink thin f3" x="486" y="499" width="9" height="46"/><path class="ink thin" d="M487 506H494"/><rect class="ink thin f1" x="495" y="495" width="15" height="50"/><path class="ink thin" d="M496 502H509"/><rect class="ink thin f1" x="511" y="505" width="11" height="40"/><rect class="ink thin f2" x="522" y="494" width="12" height="51"/><path class="hat" d="M523 495H533 V544 H523 Z" opacity=".5"/><rect class="ink thin f1" x="535" y="497" width="9" height="48"/><path class="ink thin" d="M536 504H543"/><rect class="ink thin f2" x="545" y="497" width="9" height="48"/><path class="ink thin" d="M546 504H553"/><rect class="ink thin f2" x="555" y="502" width="9" height="43"/><rect class="ink thin f3" x="565" y="495" width="15" height="50"/><rect class="ink thin f3" x="581" y="505" width="13" height="40"/><rect class="ink thin f2" x="594" y="497" width="11" height="48"/><rect class="ink thin f2" x="605" y="505" width="15" height="40"/><rect class="ink thin f2" x="621" y="502" width="12" height="43"/><path class="ink thin" d="M622 509H632"/><rect class="ink thin f3" x="633" y="497" width="15" height="48"/><rect class="ink thin f2" x="649" y="492" width="15" height="53"/><rect class="ink thin f1" x="664" y="500" width="11" height="45"/><path class="ink thin" d="M665 507H674"/><rect class="ink thin f3" x="486" y="563" width="12" height="33"/><path class="ink thin" d="M487 570H497"/><rect class="ink thin f3" x="499" y="563" width="11" height="33"/><path class="ink thin" d="M500 570H509"/><rect class="ink thin f4" x="511" y="565" width="9" height="31"/><path class="hat" d="M512 566H519 V595 H512 Z" opacity=".5"/><rect class="ink thin f4" x="520" y="559" width="12" height="37"/><path class="hat" d="M521 560H531 V595 H521 Z" opacity=".5"/><rect class="ink thin f2" x="533" y="558" width="12" height="38"/><rect class="ink thin f4" x="546" y="559" width="13" height="37"/><path class="ink thin" d="M547 566H558"/><rect class="ink thin f2" x="559" y="557" width="11" height="39"/><rect class="ink thin f4" x="571" y="561" width="13" height="35"/><rect class="ink thin f2" x="585" y="564" width="9" height="32"/><rect class="ink thin f4" x="594" y="563" width="11" height="33"/><path class="ink thin" d="M595 570H604"/><rect class="ink thin f2" x="605" y="565" width="15" height="31"/><path class="ink thin" d="M606 572H619"/><rect class="ink thin f2" x="621" y="561" width="15" height="35"/><rect class="ink thin f3" x="636" y="562" width="12" height="34"/><rect class="ink thin f3" x="649" y="566" width="13" height="30"/><path class="ink thin" d="M650 573H661"/><rect class="ink thin f3" x="663" y="558" width="13" height="38"/></g>
-  </g><g class="tag"><rect x="696" y="622" width="86" height="38"/><text x="739" y="649">reading</text></g>
+  </g><g class="tag"><rect x="696" y="132" width="86" height="38"/><text x="739" y="159">reading</text></g>
 </a>
 
 <!-- bike -->
@@ -372,6 +376,7 @@
 
 </g>
 </svg>
+<p class="hint" id="hint">Tap an object to zoom in · pinch to zoom · drag to move</p>
 <div class="ctl left">
   <button class="ic" id="night" aria-pressed="false" aria-label="Night mode" title="Night mode"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></button>
   <button class="ic" id="lab" aria-pressed="false" aria-label="Show all names" title="Show all names"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8Z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></button>
@@ -391,7 +396,7 @@
   function draw() { cam.setAttribute('transform', 'translate(' + s.x + ' ' + s.y + ') scale(' + s.k + ')'); }
   function fit() {
     var w = svg.clientWidth, h = svg.clientHeight, cx = 860, cy = 430;
-    if (w < h * .8) { s.k = Math.max(.2, w / 1250); cx = 640; }          // phones: piano to plant fill the width, pan or zoom for the rest
+    if (w < h * .8) { s.k = Math.max(.2, w / 1540); cx = 770; cy = 440; }  // phones: the whole room in view; tapping an object zooms to it
     else s.k = Math.min(.62 * w / 1720, .62 * h / 745);                  // desktop: the whole room, small, in white space
     s.x = w / 2 - cx * s.k; s.y = h / 2 + 12 - cy * s.k; draw();
   }
@@ -407,7 +412,7 @@
   document.getElementById('fit').onclick = fit;
   svg.addEventListener('wheel', function(e) { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.clientX, e.clientY); }, { passive: false });
   var ptrs = {};
-  svg.addEventListener('pointerdown', function(e) { ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; });
+  svg.addEventListener('pointerdown', function(e) { cancelAnimationFrame(anim); document.getElementById('hint').classList.add('gone'); ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; });
   svg.addEventListener('pointermove', function(e) {
     var p = ptrs[e.pointerId]; if (!p) return;
     var ids = Object.keys(ptrs);
@@ -424,13 +429,39 @@
   });
   function up(e) { delete ptrs[e.pointerId]; svg.classList.remove('drag'); }
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('pointerleave', up);
-  // A drag that ends on an object is a pan, not a click
-  svg.addEventListener('click', function(e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+  // Touch screens have no hover: the first tap on a link zooms to it and shows its name, the second opens it.
+  // A drag that ends on an object is a pan, not a click.
+  var touchy = matchMedia('(hover:none)').matches, sel = null, anim = 0;
+  function fly(k, x, y) {
+    cancelAnimationFrame(anim);
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) { s.k = k; s.x = x; s.y = y; draw(); return; }
+    var a = { k: s.k, x: s.x, y: s.y }, t0 = performance.now();
+    (function tick(t) {
+      var p = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - p, 3);
+      s.k = a.k + (k - a.k) * e; s.x = a.x + (x - a.x) * e; s.y = a.y + (y - a.y) * e; draw();
+      if (p < 1) anim = requestAnimationFrame(tick);
+    })(t0);
+  }
+  function unselect() { if (sel) sel.classList.remove('on'); sel = null; }
+  function select(el) {
+    unselect(); sel = el; el.classList.add('on');
+    var b = el.getBBox(), w = svg.clientWidth, h = svg.clientHeight,
+        k = Math.min(1.1, Math.max(.5, Math.min(w * .7 / b.width, h * .4 / b.height)));
+    fly(k, w / 2 - (b.x + b.width / 2) * k, h * .42 - (b.y + b.height / 2) * k);
+  }
+  svg.addEventListener('click', function(e) {
+    if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; return; }
+    if (!touchy || e.target.closest('.qz')) return;
+    var a = e.target.closest('a.o');
+    if (a && a !== sel) { e.preventDefault(); e.stopPropagation(); select(a); }
+    else if (!a) unselect();
+  }, true);
   document.addEventListener('keydown', function(e) {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (e.key === '+' || e.key === '=') step(1.35); else if (e.key === '-') step(1 / 1.35); else if (e.key === '0') fit();
   });
-  addEventListener('resize', fit);
+  var lastW = svg.clientWidth;
+  addEventListener('resize', function() { if (svg.clientWidth !== lastW) { lastW = svg.clientWidth; fit(); } });
   fit();
 
   // Day / night, shared with the other pages through localStorage. The lamp and the window work too.
